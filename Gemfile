@@ -60,7 +60,7 @@ end
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 
-gem 'devise', '~> 4.9'
+gem 'devise', '~> 5.0'
 gem 'devise_invitable', '~> 2.0.9'
 gem 'devise-i18n', '~> 1.12'
 gem 'devise-i18n-views', '~> 0.3'
