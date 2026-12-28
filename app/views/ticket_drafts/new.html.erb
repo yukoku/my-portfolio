@@ -1,0 +1,19 @@
+<% breadcrumb :ticket_drafts, @project %>
+<% provide(:title, t("ticket_draft.title")) %>
+<h2><%= t("ticket_draft.title") %></h2>
+<p class='text-muted'><%= t("ticket_draft.description") %></p>
+
+<%= render 'shared/error_messages', object: @batch %>
+<%= render 'memo_form', memo: @batch.memo %>
+
+<% if @unregistered_batches.present? %>
+  <h3><%= t("ticket_draft.unregistered") %></h3>
+  <ul class='list-group'>
+    <% @unregistered_batches.each do |batch| %>
+      <li class='list-group-item'>
+        <%= link_to batch.memo.truncate(60), project_ticket_draft_path(@project, batch) %>
+        <span class='text-muted'><%= l(batch.created_at, format: :short) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

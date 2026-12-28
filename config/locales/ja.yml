@@ -35,6 +35,8 @@ ja:
         priority: "優先度"
         due_on: "期日"
         attached_files: "添付ファイル"
+      ticket_draft_batch:
+        memo: "メモ"
       comment:
         content: "内容"
       project_member:

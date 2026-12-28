@@ -15,6 +15,8 @@ This is my portfolio site. This app is project management tool.
 - ページネーション機能 (kaminari)
 - チケット検索・絞り込み機能 (ransack)
 - 意味が近いチケットの検索・表示 (pgvector, neighbor, informers)
+- AI によるチケットの下書き作成 (Ollama, Gemma 4)
+  - 初回だけ `docker compose run --rm web rails llm:pull` でモデル (約 4GB) をダウンロードします。使用中はメモリを約 5GB 使います
 - 画像投稿機能 (AWS-S3, ActiveStorage)
 - パンくずリスト (gretel)
 - I18nによる日本語化

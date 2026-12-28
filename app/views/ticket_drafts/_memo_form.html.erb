@@ -1,0 +1,8 @@
+<%= form_with(url: project_ticket_drafts_path(@project), scope: :ticket_draft_batch, local: true) do |f| %>
+  <div class='form-group'>
+    <%= f.label :memo, TicketDraftBatch.human_attribute_name(:memo) %>
+    <%= f.text_area :memo, value: memo, rows: 12, required: true, maxlength: TicketDraftBatch::MAX_MEMO_LENGTH,
+                           placeholder: t("ticket_draft.placeholder"), class: 'form-control' %>
+  </div>
+  <%= f.submit t("ticket_draft.submit"), class: 'btn btn-primary' %>
+<% end %>

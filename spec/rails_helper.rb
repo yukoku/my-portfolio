@@ -99,6 +99,7 @@ RSpec.configure do |config|
   # テストではモデルをダウンロードせず、決まった言葉だけを見分ける偽物を使う
   config.before(:each) do
     TextEmbedder.instance = FakeTextEmbedder.new
+    LocalLlm.instance = FakeLocalLlm.new
   end
 
   config.before(:suite) do
