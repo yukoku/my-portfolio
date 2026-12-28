@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     resources :ticket_metadata_options, only: %i[index create update destroy], path: 'ticket_options' do
       patch 'move', on: :member
     end
+    resources :ticket_drafts, only: %i[new create show update destroy]
     resources :tickets, except: :index do
       delete 'destroy_attached_file', on: :member
       resource :status, only: :update, controller: 'ticket_statuses'

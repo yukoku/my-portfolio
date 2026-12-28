@@ -68,6 +68,13 @@ docker compose run --rm web bundle exec rubocop
 - テストでは `FakeTextEmbedder`（`spec/support`）に差し替わり、モデルはダウンロードしない。
 - DB のイメージは pgvector 入りの `pgvector/pgvector:pg18-trixie`（docker-compose と CI）。
 
+### AI によるチケットの下書き
+- `/projects/:project_id/ticket_drafts/new` にメモを貼ると、`TicketDraftJob` が下書きを作り、本人が確認して登録する。AI の結果を確認なしでチケットにしない。
+- `LocalLlm`（`app/services`）が docker-compose の `ollama` サービスを呼ぶ。有料の API は使わない方針。モデルは `rails llm:pull` で一度だけダウンロードする。接続先は `OLLAMA_URL` で変えられる。
+- `TicketDraftWriter` が指示文と JSON Schema を作る。担当者・種別・優先度はプロジェクトの候補から名前で選ばせて id に直す。小さいモデルは日付の計算を間違えやすいので、日付の一覧を渡している。モデルや指示文を変えたら、実際のモデルで結果を確かめる。
+- 下書きは `TicketDraftBatch` に置き、登録か破棄をすると削除する。見られるのは作った本人だけ。
+- テストでは `FakeLocalLlm`（`spec/support`）に差し替わり、モデルは使わない。
+
 ### その他の慣習
 - PostgreSQL は `ORDER BY` がないと更新した行の順番が変わるため、一覧には必ず並び順を指定する。期限順は `order_by_due_on`（期限なしが先頭、同日は id 順）を使う。
 - flash メッセージやページサイズは `config/initializers/constants.rb` の `Constants` モジュール（I18n キーのプレフィックス、`PER = 5`）を参照する。ユーザー向け文言は `config/locales/myapp.{ja,en}.yml` に追加する。

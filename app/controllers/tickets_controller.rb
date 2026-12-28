@@ -1,4 +1,6 @@
 class TicketsController < ApplicationController
+  include AssigneeNotification
+
   before_action :project_member, except: %i[index]
   before_action :project_ticket, only: %i[edit show update destroy destroy_attached_file]
 
@@ -27,7 +29,7 @@ class TicketsController < ApplicationController
     @ticket.creator_id = current_user.id
     @ticket.project_id = @project.id
     if @ticket.save
-      notify_assignee
+      notify_assignee(@ticket)
       flash[:info] = I18n.t("#{Constants::TICKET_CRUD_FLASH}.created")
       redirect_to project_ticket_url(@project, @ticket)
     else
@@ -50,7 +52,7 @@ class TicketsController < ApplicationController
     saved = @ticket_update.save
     @ticket = @ticket_update.ticket
     if saved
-      notify_assignee if @ticket.saved_change_to_assignee_id?
+      notify_assignee(@ticket) if @ticket.saved_change_to_assignee_id?
       flash[:success] = I18n.t("#{Constants::TICKET_CRUD_FLASH}.updated")
       redirect_to project_ticket_url(@project, @ticket)
     else
@@ -76,13 +78,6 @@ class TicketsController < ApplicationController
   end
 
 private
-
-  def notify_assignee
-    assignee = @ticket.assignee
-    return unless @ticket.notifiable?(assignee, actor: current_user)
-
-    TicketMailer.with(recipient: assignee, actor: current_user, ticket: @ticket).assigned_email.deliver_later
-  end
 
   def ticket_params
     params.require(:ticket).permit(:title, :description, :due_on, :assignee_id, :lock_version,

@@ -40,6 +40,7 @@
         </button>
         <%= link_to t("project.tickets.create"), new_project_ticket_path(@project) %>
         <span class='glyphicon glyphicon-plus'></span>
+        <%= link_to t("ticket_draft.title"), new_project_ticket_draft_path(@project), class: 'btn btn-default' %>
         <%= link_to t("board.title"), project_board_path(@project), class: 'btn btn-primary' %>
         <%= link_to t("ticket_search.title"), ticket_search_path(project_id: @project), class: 'btn btn-default' %>
       </div>

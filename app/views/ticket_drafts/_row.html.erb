@@ -1,0 +1,48 @@
+<%= fields_for "drafts[#{row.index}]", row.ticket do |f| %>
+  <div class='panel panel-default ticket-draft'>
+    <div class='panel-heading'>
+      <label>
+        <%= check_box_tag "drafts[#{row.index}][selected]", "1", row.selected, id: "drafts_#{row.index}_selected" %>
+        <%= t("ticket_draft.select", number: row.index + 1) %>
+      </label>
+    </div>
+    <div class='panel-body'>
+      <% if row.selected %>
+        <%= render 'shared/error_messages', object: row.ticket %>
+      <% end %>
+      <div class='form-group'>
+        <%= f.label :title %>
+        <%= f.text_field :title, class: 'form-control' %>
+      </div>
+      <div class='row'>
+        <div class='form-group col-sm-6'>
+          <%= f.label :assignee_id, Ticket.human_attribute_name(:assignee) %>
+          <%= f.collection_select :assignee_id, form.members, :id, :name,
+                                  { include_blank: t("ticket.metadata.unset") }, class: 'form-control' %>
+        </div>
+        <div class='form-group col-sm-6'>
+          <%= f.label :due_on %>
+          <% if row.deadline_words %>
+            <span class='text-muted'><%= t("ticket_draft.deadline_words", words: row.deadline_words) %></span>
+          <% end %>
+          <%= f.date_field :due_on, class: 'form-control' %>
+        </div>
+      </div>
+      <div class='row'>
+        <% %w[attribute priority].each do |kind| %>
+          <div class='form-group col-sm-6'>
+            <% field = "drafts[#{row.index}][#{kind}_option_id]" %>
+            <%= label_tag field, Ticket.human_attribute_name(kind) %>
+            <%= select_tag field,
+                           options_from_collection_for_select(form.options(kind), :id, :name, row.ticket.public_send("#{kind}_option")&.id),
+                           include_blank: t("ticket.metadata.unset"), class: 'form-control' %>
+          </div>
+        <% end %>
+      </div>
+      <div class='form-group'>
+        <%= f.label :description %>
+        <%= f.text_area :description, rows: 3, class: 'form-control' %>
+      </div>
+    </div>
+  </div>
+<% end %>

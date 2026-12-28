@@ -182,6 +182,27 @@ en:
     all_projects: 'All'
     empty: 'No tickets with a similar meaning were found.'
     unavailable: 'Search is not ready right now. Please try again later.'
+  ticket_draft:
+    title: 'Create tickets from notes'
+    description: 'Paste meeting notes or a chat log, and the AI picks out the work to do and drafts tickets. You review them before they are created.'
+    placeholder: "e.g.\n- The sign-in error page is blank. Urgent, Sato will fix it by Wednesday\n- The README steps are out of date"
+    submit: 'Write drafts'
+    unregistered: 'Drafts not created yet'
+    waiting: 'The AI is reading your notes and writing drafts. This takes about a minute. You can leave this page and come back from "Drafts not created yet".'
+    failed: 'The drafts could not be written. The AI may not be ready, or the notes may be too long. Please try again later.'
+    empty: 'No work to do was found in the notes.'
+    review: 'The drafts may contain mistakes. Compare them with your notes, correct them, and choose which to create.'
+    select: 'Create draft %{number}'
+    deadline_words: 'In your notes: "%{words}"'
+    register: 'Create selected tickets'
+    discard: 'Discard these drafts'
+    confirm_discard: 'Delete the notes and the drafts?'
+    flash:
+      registered: 'Tickets created: %{count}'
+      discarded: 'The drafts were discarded.'
+      none_selected: 'Choose at least one draft to create.'
+      invalid: 'Some drafts cannot be created. No tickets have been created yet.'
+      not_found: 'The drafts were not found. They may already be created or discarded.'
   ticket_metadata_option:
     title:
       index: 'Edit ticket options'
