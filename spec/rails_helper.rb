@@ -91,6 +91,11 @@ RSpec.configure do |config|
     Capybara.app_host = "http://#{Capybara.server_host}:#{Capybara.server_port}"
   end
 
+  # ブラウザの操作による DB の変更は別の接続で行われ、テスト側のクエリキャッシュには反映されない
+  config.around(:each, type: :system, js: true) do |example|
+    ActiveRecord::Base.uncached { example.run }
+  end
+
   config.before(:suite) do
     DatabaseRewinder.clean_all
   end

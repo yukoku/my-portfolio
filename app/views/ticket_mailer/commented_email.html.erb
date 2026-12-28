@@ -1,0 +1,7 @@
+<p><%= t("ticket.mail.hello", recipient: @recipient.name) %></p>
+
+<p><%= t("ticket.mail.commented.body", actor: @comment.user.name, project: @project.name, ticket: @ticket.title) %></p>
+
+<blockquote><%= simple_format(h(@comment.content)) %></blockquote>
+
+<p><%= link_to t("ticket.mail.open_ticket"), project_ticket_url(@project, @ticket) %></p>

@@ -1,0 +1,8 @@
+<%= t("ticket.mail.hello", recipient: @recipient.name) %>
+
+<%= t("ticket.mail.assigned.body", actor: @actor.name, project: @project.name) %>
+
+<%= t("ticket.item.title") %>: <%= @ticket.title %>
+<%= t("ticket.item.due_on") %>: <%= @ticket.due_on %>
+
+<%= t("ticket.mail.open_ticket") %>: <%= project_ticket_url(@project, @ticket) %>
