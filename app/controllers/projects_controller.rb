@@ -1,11 +1,12 @@
 class ProjectsController < ApplicationController
-  before_action :authenticate_project_member, except: [:index, :new, :create]
+  before_action :authenticate_project_member, only: %i[show]
+  before_action :authenticate_project_owner, only: %i[edit update destroy]
 
   def index
     base = if current_user.admin?
              Project.all
            else
-             current_user.projects
+             current_user.accepted_projects
            end
     @projects = base.includes(:tickets, :project_members).order(:due_on).page(params[:page]).per(Constants::PER)
     # MEMO:
@@ -20,7 +21,7 @@ class ProjectsController < ApplicationController
   end
 
   def show
-    @project_owners = @project.project_members.where(owner: true)
+    @can_manage_project = @project.manageable_by?(current_user)
     @search = @project.tickets.order(:due_on).ransack(params[:q])
     @tickets = @search.result.page(params[:page]).per(Constants::PER)
   end
@@ -42,12 +43,9 @@ class ProjectsController < ApplicationController
     end
   end
 
-  def edit
-    @project = Project.find(params[:id])
-  end
+  def edit; end
 
   def update
-    @project = Project.find(params[:id])
     if (@project.update(project_params))
       flash[:success] = I18n.t("#{Constants::PROJECT_CRUD_FLASH}.updated")
       redirect_to @project
@@ -57,7 +55,7 @@ class ProjectsController < ApplicationController
   end
 
   def destroy
-    Project.find(params[:id]).destroy
+    @project.destroy
     flash[:success] = I18n.t("#{Constants::PROJECT_CRUD_FLASH}.deleted")
     redirect_to projects_path
   end
@@ -69,7 +67,12 @@ private
   end
 
   def authenticate_project_member
-    @project = Project.find_by(id: params[:id])
-    redirect_to projects_path if @project&.users.where(id: current_user.id).empty? && !current_user.admin?
+    @project = Project.find(params[:id])
+    redirect_to projects_path unless @project.accessible_by?(current_user)
+  end
+
+  def authenticate_project_owner
+    @project = Project.find(params[:id])
+    redirect_to projects_path unless @project.manageable_by?(current_user)
   end
 end

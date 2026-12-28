@@ -17,6 +17,12 @@ RSpec.describe "Tickets", type: :request do
     ticket_attribute[:project_id] = @project.id
   end
 
+  def title_blank_message
+    I18n.t("errors.format",
+           attribute: Ticket.human_attribute_name(:title),
+           message: I18n.t("errors.messages.blank"))
+  end
+
   describe "GET #index" do
     it "responds successfully" do
       get tickets_path(@project)
@@ -68,6 +74,16 @@ RSpec.describe "Tickets", type: :request do
           post project_tickets_path(@project), params: { ticket: ticket_attribute }
         }.to_not change(@project.tickets, :count)
       end
+
+      it "fails to add a ticket with empty title and shows an error" do
+        ticket_attribute = FactoryBot.attributes_for(:ticket)
+        set_attributes(ticket_attribute)
+        ticket_attribute[:title] = ""
+        expect {
+          post project_tickets_path(@project), params: { ticket: ticket_attribute }
+        }.to_not change(Ticket, :count)
+        expect(response.body).to include(title_blank_message)
+      end
     end
   end
 
@@ -98,6 +114,16 @@ RSpec.describe "Tickets", type: :request do
           patch project_ticket_path(@project, @ticket), params: { ticket: @ticket.attributes }
           @ticket.reload
         }.to_not change { @ticket.due_on }
+      end
+
+      it "fails to update ticket with empty title and shows an error" do
+        expect {
+          patch project_ticket_path(@project, @ticket), params: { ticket: { title: "" } }
+          @ticket.reload
+        }.to_not change { @ticket.title }
+        expect(response.body).to include(title_blank_message)
+        # パンくずには保存済みのタイトルが残る
+        expect(response.body).to include(">#{@ticket.title}</a>")
       end
     end
     context "with another project" do
@@ -190,6 +216,73 @@ RSpec.describe "Tickets", type: :request do
         @ticket.reload
       }.to change(@ticket.attached_files, :count).by(-1)
       expect(response).to redirect_to(project_ticket_url(@project, @ticket))
+    end
+  end
+
+  context "as an invited user who has not accepted the invitation" do
+    before do
+      @invited_user = FactoryBot.create(:user)
+      @invited_user.confirm
+      @project_member = FactoryBot.create(:project_member, :not_accepted_invitation,
+                                          user: @invited_user, project: @project, owner: false)
+      sign_in @invited_user
+    end
+
+    it "cannot see a ticket" do
+      get project_ticket_path(@project, @ticket)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot open the new and edit pages" do
+      get new_project_ticket_path(@project)
+      expect(response).to redirect_to(root_path)
+      get edit_project_ticket_path(@project, @ticket)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot create a ticket" do
+      expect {
+        post project_tickets_path(@project), params: { ticket: { title: "title" } }
+      }.to_not change(Ticket, :count)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot update a ticket" do
+      expect {
+        patch project_ticket_path(@project, @ticket), params: { ticket: { title: "another title" } }
+      }.to_not change { @ticket.reload.title }
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot delete a ticket" do
+      expect {
+        delete project_ticket_path(@project, @ticket)
+      }.to_not change(Ticket, :count)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot delete an attached file" do
+      Rails.root.join('spec/support/test_files/test_01.png').open do |f|
+        @ticket.attached_files.attach(io: f, filename: "test.png", content_type: 'image/png')
+      end
+      expect {
+        delete destroy_attached_file_project_ticket_path(@project, @ticket,
+                                                         attached_file_id: @ticket.attached_files.first.id)
+      }.to_not have_enqueued_job(ActiveStorage::PurgeJob)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "lists an assigned ticket only after accepting the invitation" do
+      @ticket.update!(title: "assigned before accepting", assignee: @invited_user)
+      get tickets_path(@invited_user)
+      expect(response).to have_http_status(200)
+      expect(response.body).to_not include("assigned before accepting")
+
+      @project_member.update!(accepted_project_invitation: true)
+      get tickets_path(@invited_user)
+      expect(response.body).to include("assigned before accepting")
+      get project_ticket_path(@project, @ticket)
+      expect(response).to have_http_status(200)
     end
   end
 end

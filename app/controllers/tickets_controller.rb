@@ -22,13 +22,13 @@ class TicketsController < ApplicationController
   end
 
   def index
-    if current_user.admin?
-      @search = Ticket.includes(:project).order(:due_on).ransack(params[:q])
-      @tickets = @search.result.page(params[:page]).per(Constants::PER)
-    else
-      @search = Ticket.includes(:project).where(assignee_id: current_user.id).order(:due_on).ransack(params[:q])
-      @tickets = @search.result.page(params[:page]).per(Constants::PER)
-    end
+    base = if current_user.admin?
+             Ticket.all
+           else
+             current_user.assigned_tickets.where(project: current_user.accepted_projects)
+           end
+    @search = base.includes(:project).order(:due_on).ransack(params[:q])
+    @tickets = @search.result.page(params[:page]).per(Constants::PER)
   end
 
   def create
@@ -90,7 +90,7 @@ private
 
   def project_member
     @project = Project.find(params[:project_id])
-    redirect_to(root_url) unless @project&.users.include?(current_user) || current_user.admin?
+    redirect_to(root_url) unless @project.accessible_by?(current_user)
   end
 
   def project_ticket

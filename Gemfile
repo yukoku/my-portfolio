@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.0.7'
+ruby '3.4.13'
 
 gem 'rails', '~> 7.0.8'
 gem 'sprockets-rails'
@@ -18,10 +18,11 @@ gem 'mini_magick', '~> 4.8'
 gem 'image_processing', '~> 1.2'
 
 # Reduces boot times through caching; required in config/boot.rb
-gem 'bootsnap', '>= 1.12.0', require: false
+# 1.24.4 未満は Ruby 3.4 でカバレッジ計測中に起動できない
+gem 'bootsnap', '>= 1.24.4', require: false
 
-# https://qiita.com/Taira0222/items/89fe772eb8d752da4db7
-gem 'concurrent-ruby', '1.3.4'
+# 1.3.5 以降は logger を require しないため、config/application.rb で先に読み込んでいる
+gem 'concurrent-ruby', '>= 1.3.7'
 
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console

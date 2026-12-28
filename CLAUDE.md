@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.0.7 / Rails 7.0 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
+プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 7.0 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
 
 ## 開発環境とコマンド
 
@@ -35,9 +35,10 @@ docker compose run --rm web bundle exec rubocop
 
 ### 認可
 認可ライブラリは使っておらず、各コントローラの `before_action` で個別にチェックしている（`ApplicationController` で全体に `authenticate_user!`）。
-- プロジェクトメンバーまたは admin のみ: tickets / comments / projects#show など
-- オーナーまたは admin のみ: project_members の new/create/destroy
-- 同じ判定がビュー（`projects/show`, `projects/index`）にも重複して書かれているので、認可条件を変える場合は両方を修正する。
+- 招待を承諾済みのプロジェクトメンバーまたは admin のみ（`Project#accessible_by?`）: tickets / comments / projects#show など
+- オーナーまたは admin のみ（`Project#manageable_by?`）: projects の edit/update/destroy、project_members の new/create/destroy
+- 一覧系は `User#accepted_projects` で絞り込む。`User#projects` / `Project#users` は未承諾の招待も含むので、認可には使わない。
+- `projects/index` のビューにはオーナー判定が別に書かれているので、認可条件を変える場合はそちらも修正する。
 
 ### 招待フローは 2 種類ある
 1. **サービスへのユーザー招待**: devise_invitable（`Users::InvitationsController`, `/users/invitation`）。
@@ -46,6 +47,7 @@ docker compose run --rm web bundle exec rubocop
 ### その他の慣習
 - flash メッセージやページサイズは `config/initializers/constants.rb` の `Constants` モジュール（I18n キーのプレフィックス、`PER = 5`）を参照する。ユーザー向け文言は `config/locales/myapp.{ja,en}.yml` に追加する。
 - 検索は ransack 4。検索対象を増やす場合は `Ticket.ransackable_attributes` / `ransackable_associations` の許可リストに追加が必要。
+- `config/imagemagick/policy.xml` は GHSA-f3w6-w445-fwh9 の応急対策。Rails 8.1 系の修正版に更新したら initializer とともに削除する。
 - パンくずは gretel（`config/breadcrumbs.rb`）、ページネーションは kaminari。
 
 ## テスト
