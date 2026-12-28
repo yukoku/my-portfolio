@@ -35,7 +35,7 @@ RSpec.describe TicketEmbedding, type: :model do
 
     it "does not save a vector of an old text when the ticket changes during the calculation" do
       ticket = create_ticket("ログインできない")
-      allow(TextEmbedder.instance).to receive(:embed_passages).and_wrap_original do |original, texts|
+      allow(TextEmbedder.instance).to receive(:embed).and_wrap_original do |original, texts|
         Ticket.find(ticket.id).update!(title: "請求書を出力したい")
         original.call(texts)
       end
@@ -60,7 +60,7 @@ RSpec.describe TicketEmbedding, type: :model do
 
     it "is retried when the model is not available" do
       ticket = create_ticket("ログインできない")
-      allow(TextEmbedder.instance).to receive(:embed_passages).and_raise(TextEmbedder::Unavailable)
+      allow(TextEmbedder.instance).to receive(:embed).and_raise(TextEmbedder::Unavailable)
       expect { TicketEmbeddingJob.perform_now(ticket) }.to have_enqueued_job(TicketEmbeddingJob).with(ticket)
     end
   end
@@ -88,7 +88,6 @@ RSpec.describe TicketEmbedding, type: :model do
       same = create_ticket("サインインに失敗する")
       create_ticket("請求書を出力したい")
       other_project = FactoryBot.create(:ticket, title: "ログインできない", assignee: nil, creator: nil)
-      stub_const("TicketEmbeddable::SIMILAR_MAX_DISTANCE", 0.5)
       Ticket.embed_outdated
 
       expect(ticket.reload.similar_tickets).to eq([same, partly])

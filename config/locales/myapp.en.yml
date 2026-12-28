@@ -178,6 +178,8 @@ en:
     description: 'Finds tickets with a similar meaning, even when the words differ, closest first. Covers the projects you have joined.'
     placeholder: 'e.g. cannot sign in'
     submit: 'search'
+    project: 'Project'
+    all_projects: 'All'
     empty: 'No tickets with a similar meaning were found.'
     unavailable: 'Search is not ready right now. Please try again later.'
   ticket_metadata_option:

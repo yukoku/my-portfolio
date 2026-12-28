@@ -4,6 +4,12 @@
 <p class='text-muted'><%= t("ticket_search.description") %></p>
 
 <%= form_with(url: ticket_search_path, method: :get, local: true, class: 'ticket-search-form') do |f| %>
+  <div class='form-group'>
+    <%= f.label :project_id, t("ticket_search.project") %>
+    <%= f.collection_select :project_id, @ticket_search.projects, :id, :name,
+                            { include_blank: t("ticket_search.all_projects"), selected: @ticket_search.project&.id },
+                            class: 'form-control' %>
+  </div>
   <div class='input-group'>
     <%= f.search_field :q, value: @ticket_search.query, maxlength: TicketSearch::MAX_QUERY_LENGTH,
                            placeholder: t("ticket_search.placeholder"), 'aria-label': t("ticket_search.title"),

@@ -175,6 +175,8 @@ ja:
     description: '言葉が一致しなくても、意味が近いチケットを近い順に表示します。参加しているプロジェクトのチケットが対象です。'
     placeholder: '例: ログインできない'
     submit: '探す'
+    project: 'プロジェクト'
+    all_projects: 'すべて'
     empty: '意味が近いチケットは見つかりませんでした。'
     unavailable: '検索の準備ができていないため、今は探せません。しばらくしてから、もう一度お試しください。'
   ticket_metadata_option:

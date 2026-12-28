@@ -1,8 +1,8 @@
 # 文章を「意味」を表すベクトルに変える。意味が近い文章ほど、ベクトルのコサイン距離が小さくなる。
 # 外部の API は使わず、モデルをアプリの中で動かす。モデルのファイルは初回だけダウンロードして CACHE_DIR に置く。
 class TextEmbedder
-  MODEL = "Xenova/multilingual-e5-small".freeze
-  REVISION = "main".freeze
+  MODEL = "Xenova/paraphrase-multilingual-MiniLM-L12-v2".freeze
+  REVISION = "2c4055b12046f11709e9df2c122e59ffbdc2f900".freeze
   DIMENSIONS = 384
   BATCH_SIZE = 16
   CACHE_DIR = Rails.root.join("tmp/models").to_s
@@ -23,22 +23,14 @@ class TextEmbedder
     @mutex = Mutex.new
   end
 
-  # E5 系のモデルは、検索する側とされる側で決まった接頭辞を付けて使う
-  def embed_query(text)
-    embed(["query: #{text}"]).first
-  end
-
-  def embed_passages(texts)
-    embed(texts.map { |text| "passage: #{text}" })
-  end
-
-  private
-
+  # 文章の配列を、同じ順番のベクトルの配列に変える
   def embed(texts)
     texts.each_slice(BATCH_SIZE).flat_map do |batch|
       pipeline.call(batch, pooling: "mean", normalize: true)
     end
   end
+
+  private
 
   def pipeline
     @pipeline || @mutex.synchronize { @pipeline ||= load_pipeline }

@@ -1,6 +1,6 @@
 class TicketSearchesController < ApplicationController
   def show
-    @ticket_search = TicketSearch.new(current_user, params[:q])
+    @ticket_search = TicketSearch.new(current_user, params[:q], project_id: params[:project_id])
     @ticket_search.tickets
   rescue TextEmbedder::Unavailable => e
     logger.error(e.message)

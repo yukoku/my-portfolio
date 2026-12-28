@@ -3,7 +3,8 @@ module TicketEmbeddable
   extend ActiveSupport::Concern
 
   SIMILAR_LIMIT = 5
-  SIMILAR_MAX_DISTANCE = 0.15
+  # コサイン距離（0 が同じ意味）の上限。シードの「ネットショップ開発」のチケットで確かめて決めた
+  SIMILAR_MAX_DISTANCE = 0.5
 
   included do
     has_one :ticket_embedding, dependent: :destroy
@@ -15,7 +16,7 @@ module TicketEmbeddable
     def embed_outdated
       includes(:ticket_embedding).in_batches(of: TextEmbedder::BATCH_SIZE).sum do |batch|
         outdated = batch.reject(&:embedding_current?)
-        vectors = TextEmbedder.instance.embed_passages(outdated.map(&:embedding_source))
+        vectors = TextEmbedder.instance.embed(outdated.map(&:embedding_source))
         outdated.zip(vectors) { |ticket, vector| ticket.store_embedding(vector, ticket.embedding_digest) }
         outdated.size
       end
@@ -26,7 +27,7 @@ module TicketEmbeddable
     return if embedding_current?
 
     digest = embedding_digest
-    store_embedding(TextEmbedder.instance.embed_passages([embedding_source]).first, digest)
+    store_embedding(TextEmbedder.instance.embed([embedding_source]).first, digest)
   end
 
   # 計算している間に内容が変わっていたら保存しない（変更後の内容のベクトルは、その変更のジョブが作る）

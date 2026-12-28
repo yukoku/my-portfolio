@@ -48,6 +48,23 @@ RSpec.describe "TicketSearches", type: :request do
     expect(result_titles).to be_empty
   end
 
+  it "can be limited to a project" do
+    joined = FactoryBot.create(:project_member, user: user, owner: false).project
+    in_joined = FactoryBot.create(:ticket, project: joined, assignee: user, creator: user, title: "ログインできない")
+    Ticket.embed_outdated
+    sign_in user
+    get ticket_search_path, params: { q: "ログイン" }
+    expect(result_titles).to eq([ticket.title, in_joined.title])
+    get ticket_search_path, params: { q: "ログイン", project_id: joined.id }
+    expect(result_titles).to eq([in_joined.title])
+  end
+
+  it "ignores a project the user cannot open" do
+    sign_in other_user
+    get ticket_search_path, params: { q: "ログイン", project_id: project.id }
+    expect(result_titles).to be_empty
+  end
+
   it "covers all projects for admins" do
     admin = FactoryBot.create(:user, :admin_user)
     admin.confirm
@@ -57,7 +74,7 @@ RSpec.describe "TicketSearches", type: :request do
   end
 
   it "shows a message when the model is not available" do
-    allow(TextEmbedder.instance).to receive(:embed_query).and_raise(TextEmbedder::Unavailable)
+    allow(TextEmbedder.instance).to receive(:embed).and_raise(TextEmbedder::Unavailable)
     sign_in user
     get ticket_search_path, params: { q: "ログイン" }
     expect(response).to have_http_status(:service_unavailable)
