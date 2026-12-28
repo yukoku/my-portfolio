@@ -11,7 +11,7 @@
             <% @metadata.each do |meta| %>
               <tr>
                 <th><%= meta.name %></th>
-                <th><%= (@metadata_values || {})[meta.id]&.ticket_metadata_option&.name %></th>
+                <th><%= (@metadata_values || {})[meta.id]&.ticket_metadata_option&.name || t("ticket.metadata.unset") %></th>
               </tr>
             <% end %>
             <tr>

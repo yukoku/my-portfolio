@@ -17,7 +17,7 @@
             </span>
           </div>
           <div class='col-sm-6 text-center'>
-            <strong><%= link_to ticket.title, project_ticket_path(ticket.project_id, ticket) %></strong>
+            <strong><%= link_to ticket.title, project_ticket_path(ticket.project_id, ticket), class: ticket_title_class(ticket) %></strong>
           </div>
           <div class='col-sm-3 text-right'>
             <%= I18n.t("ticket.item.due_on") + " : "+ ticket.due_on.to_s %>
@@ -25,6 +25,7 @@
         </div>
       </div>
       <div class='panel-body'>
+        <%= render 'tickets/summary', ticket: ticket %>
         <%= simple_format(h(ticket.description)) %>
       </div>
     </div>

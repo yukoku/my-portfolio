@@ -66,6 +66,9 @@ Project.all.each do |project|
     ticket_attributes[:due_on] = rand(100).day.after
     ticket_attributes[:assignee_id] = project_members.sample.id
     ticket_attributes[:creator_id] = project_members.sample.id
+    project.ticket_metadata.each do |metadata|
+      ticket_attributes[:"#{metadata.kind}_option"] = metadata.options.sample
+    end
     ticket = project.tickets.create!(ticket_attributes)
   end
 end

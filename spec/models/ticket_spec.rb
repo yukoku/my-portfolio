@@ -84,6 +84,11 @@ RSpec.describe Ticket, type: :model do
       expect(reloaded).to be_closed
     end
 
+    it "accepts options when created through a project" do
+      created = project.tickets.create!(title: "t", status_option: done)
+      expect(Ticket.find(created.id).status_option).to eq(done)
+    end
+
     it "separates closed tickets from the others" do
       closed = FactoryBot.create(:ticket, project: project)
       closed.update!(status_option: done)

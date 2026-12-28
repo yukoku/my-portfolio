@@ -140,6 +140,29 @@ en:
       normal: 'normal'
       low: 'low'
       very_low: 'very low'
+    metadata:
+      unset: 'not set'
+    completion:
+      label: 'completion'
+      closed: 'completed'
+      not_closed: 'not completed'
+  ticket_metadata_option:
+    title:
+      index: 'Edit ticket options'
+    description: 'Options available for tickets. The order is also used in the ticket form and the search form.'
+    closed: 'counts as completed'
+    new_name: 'New option'
+    crud:
+      create: 'add'
+      update: 'update'
+      up: 'up'
+      down: 'down'
+      delete: 'delete'
+      confirm_delete: 'Are you sure you want to delete this option?'
+      flash:
+        created: 'Option has been added'
+        updated: 'Option has been updated'
+        deleted: 'Option has been deleted'
   comment:
     placeholder: 'write a comment'
     title:
