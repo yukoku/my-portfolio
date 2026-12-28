@@ -38,7 +38,7 @@ class TicketsController < ApplicationController
 
   def show
     @comment = Comment.new
-    @metadata = TicketMetadata.where(project_id: params[:project_id])
+    @metadata = TicketMetadata.where(project_id: params[:project_id]).order(:id)
     @metadata_values = TicketMetadataValue.includes(:ticket_metadata_option).where(ticket_id: @ticket.id).index_by do |mv|
       mv.ticket_metadata_id
     end
