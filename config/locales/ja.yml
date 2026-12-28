@@ -7,7 +7,21 @@ ja:
         restrict_dependent_destroy:
           has_one: "%{record}が存在しているので削除できません"
           has_many: "%{record}が存在しているので削除できません"
+      models:
+        ticket_metadata_option:
+          attributes:
+            base:
+              last_status: "ステータスの選択肢は 1 つ以上必要です"
+              restrict_dependent_destroy:
+                has_many: "この選択肢を使っているチケットがあるので削除できません"
     attributes:
+      ticket_metadata_option:
+        name: "選択肢の名前"
+        closed: "完了扱い"
+      ticket_metadata_value:
+        ticket_metadata_option: "選択肢"
+      ticket/ticket_metadata_values:
+        ticket_metadata_option: "選択肢"
       project:
         name: "名前"
         description: "説明"

@@ -1,9 +1,5 @@
 require_relative 'boot'
 
-# Rails 7.0 は Logger が読み込み済みであることを前提としている。
-# Bundler が選んだ版の logger を使うため、boot の後で読み込む
-require 'logger'
-
 require "rails"
 # Pick the frameworks you want:
 require "active_model/railtie"
@@ -24,8 +20,8 @@ Bundler.require(*Rails.groups)
 module Myportfolio
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.0
-    # 7.0 のデフォルトは :vips だが、既存環境は ImageMagick (mini_magick) を使用
+    config.load_defaults 8.1
+    # 7.0 以降のデフォルトは :vips だが、既存環境は ImageMagick (mini_magick) を使用
     config.active_storage.variant_processor = :mini_magick
 
     # Settings in config/environments/* take precedence over those specified here.

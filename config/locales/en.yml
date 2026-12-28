@@ -6,7 +6,21 @@ en:
         restrict_dependent_destroy:
           has_one: Cannot delete record because a dependent %{record} exists
           has_many: Cannot delete record because dependent %{record} exist
+      models:
+        ticket_metadata_option:
+          attributes:
+            base:
+              last_status: "At least one status is required"
+              restrict_dependent_destroy:
+                has_many: "This option is used by tickets and cannot be deleted"
     attributes:
+      ticket_metadata_option:
+        name: "option name"
+        closed: "completed"
+      ticket_metadata_value:
+        ticket_metadata_option: "option"
+      ticket/ticket_metadata_values:
+        ticket_metadata_option: "option"
       project:
         name: "name"
         description: "description"

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 7.0 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
+プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 8.1 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
 
 ## 開発環境とコマンド
 
@@ -30,13 +30,15 @@ docker compose run --rm web bundle exec rubocop
 - `User`（Devise: confirmable, invitable）。`admin` フラグを持ち、admin は全プロジェクト・全チケットにアクセス可能。
 - `Project` ↔ `User` は `ProjectMember` 経由の多対多。`ProjectMember` は `owner` フラグ、`accepted_project_invitation`、`project_invitation_token`（MD5 ハッシュ化して保存）を持つ。プロジェクト作成者は `owner: true, accepted_project_invitation: true` のメンバーとして登録される。
 - `Ticket` は `creator` / `assignee`（どちらも `User`、optional）を持つ。`User` 削除時は `before_destroy` でチケットの `creator_id`/`assignee_id` を nil にする。
-- チケットの「種別・ステータス・優先度」はカラムではなく EAV 構造：`TicketMetadata`（プロジェクトごとの項目定義、`Project` の `after_create` でデフォルト 3 項目を I18n 文字列から生成）と `TicketMetadataValue`（チケットごとの値、`accepts_nested_attributes_for`）。`TicketsController#new/edit` で未作成の metadata 分の value を build してフォームに渡す。
+- チケットの「種別・ステータス・優先度」はカラムではなく EAV 構造：`TicketMetadata`（プロジェクトごとの項目定義。項目は名前ではなく `kind` = `attribute` / `status` / `priority` で区別する）、`TicketMetadataOption`（選択肢。`position` 順に並び、`closed` のステータスは「完了」扱い）、`TicketMetadataValue`（チケットごとに選んだ選択肢、`accepts_nested_attributes_for`）。デフォルトの項目と選択肢は `Project` の `after_create` で I18n 文字列から生成する。
+  - 読み書きは `ticket.status_option` / `ticket.update(status_option: option)`（`priority_option`、`attribute_option` も同様）、完了の判定は `Ticket.closed` / `Ticket.not_closed` / `ticket.closed?` を使う。一覧では `Ticket.with_metadata` で N+1 を防ぐ。
+  - ステータスは必須で、作成時に最初の未完了の選択肢が入る。他の項目は未設定があり得る。使用中の選択肢は削除できない。
 - 添付ファイルは `Ticket has_many_attached :attached_files`。モデル側で 1 ファイル 512KB 以下・最大 10 ファイルのバリデーション。未添付 blob の削除は `lib/tasks/scheduler.rake`（Heroku Scheduler 用）。
 
 ### 認可
 認可ライブラリは使っておらず、各コントローラの `before_action` で個別にチェックしている（`ApplicationController` で全体に `authenticate_user!`）。
 - 招待を承諾済みのプロジェクトメンバーまたは admin のみ（`Project#accessible_by?`）: tickets / comments / projects#show など
-- オーナーまたは admin のみ（`Project#manageable_by?`）: projects の edit/update/destroy、project_members の new/create/destroy
+- オーナーまたは admin のみ（`Project#manageable_by?`）: projects の edit/update/destroy、project_members の new/create/destroy、チケットの選択肢の編集（`TicketMetadataOptionsController`）
 - 一覧系は `User#accepted_projects` で絞り込む。`User#projects` / `Project#users` は未承諾の招待も含むので、認可には使わない。
 - `projects/index` のビューにはオーナー判定が別に書かれているので、認可条件を変える場合はそちらも修正する。
 
@@ -48,10 +50,12 @@ docker compose run --rm web bundle exec rubocop
 1. **サービスへのユーザー招待**: devise_invitable（`Users::InvitationsController`, `/users/invitation`）。
 2. **既存ユーザーのプロジェクト招待**: 独自実装。`ProjectMembersController#create` が生トークンを生成し、ハッシュを `ProjectMember` に保存、`ProjectInvitationMailer` で `deliver_later` 送信。受諾は `edit/update` で、トークン一致・本人確認・未受諾を `before_action` で検証する。
 
+### チケットの通知メール
+`TicketMailer` を `TicketsController` / `CommentsController` から `deliver_later` で送信する。担当者の変更時は新しい担当者へ、コメント時は担当者と作成者へ送る。送信先は `Ticket#notifiable?` で絞り、操作した本人とチケットを閲覧できないユーザーには送らない。
+
 ### その他の慣習
 - flash メッセージやページサイズは `config/initializers/constants.rb` の `Constants` モジュール（I18n キーのプレフィックス、`PER = 5`）を参照する。ユーザー向け文言は `config/locales/myapp.{ja,en}.yml` に追加する。
-- 検索は ransack 4。検索対象を増やす場合は `Ticket.ransackable_attributes` / `ransackable_associations` の許可リストに追加が必要。
-- `config/imagemagick/policy.xml` は GHSA-f3w6-w445-fwh9 の応急対策。Rails 8.1 系の修正版に更新したら initializer とともに削除する。
+- 検索は ransack 4。検索対象を増やす場合は `Ticket.ransackable_attributes` / `ransackable_associations` / `ransackable_scopes` の許可リストに追加が必要。
 - パンくずは gretel（`config/breadcrumbs.rb`）、ページネーションは kaminari。
 
 ## テスト

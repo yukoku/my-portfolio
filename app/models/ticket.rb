@@ -16,6 +16,13 @@ class Ticket < ApplicationRecord
   # 「完了」扱いのステータスのチケットと、それ以外のチケット
   scope :closed, -> { where(id: TicketMetadataValue.ticket_ids_for(TicketMetadataOption.where(closed: true))) }
   scope :not_closed, -> { where.not(id: TicketMetadataValue.ticket_ids_for(TicketMetadataOption.where(closed: true))) }
+  # 検索フォーム用。"closed" なら完了、"not_closed" なら未完了に絞る
+  scope :completion, lambda { |state|
+    case state
+    when "closed" then closed
+    when "not_closed" then not_closed
+    end
+  }
   # 指定した選択肢（id）が設定されているチケット
   scope :with_metadata_option, ->(option_id) { where(id: TicketMetadataValue.ticket_ids_for(option_id)) }
   # 一覧で status_option などを N+1 なしで使うための読み込み
@@ -23,13 +30,20 @@ class Ticket < ApplicationRecord
 
   # attribute_option / status_option / priority_option とその代入メソッド。
   # 代入した値はチケットの save で一緒に保存される。
+  # with_status_option(id) などのスコープは検索フォームから使う。
   TicketMetadata::DEFAULT_OPTIONS.each_key do |kind|
+    scope "with_#{kind}_option", ->(option_id) { with_metadata_option(option_id) }
+
     define_method("#{kind}_option") { metadata_value_for(kind)&.ticket_metadata_option }
 
     define_method("#{kind}_option=") do |option|
-      value = metadata_value_for(kind) ||
-              ticket_metadata_values.build(ticket_metadata: project.ticket_metadata.find_by!(kind: kind))
-      value.ticket_metadata_option = option
+      if (value = metadata_value_for(kind))
+        value.ticket_metadata_option = option
+      elsif option
+        raise ArgumentError, "#{option.name} is not a #{kind} option" unless option.ticket_metadata.kind == kind
+
+        ticket_metadata_values.build(ticket_metadata: option.ticket_metadata, ticket_metadata_option: option)
+      end
     end
   end
 
@@ -47,11 +61,25 @@ class Ticket < ApplicationRecord
 
   # ransack 4 以降は検索可能な属性・関連を明示する必要がある
   def self.ransackable_attributes(_auth_object = nil)
-    %w[title description due_on]
+    %w[title description due_on assignee_id]
+  end
+
+  def self.ransackable_scopes(_auth_object = nil)
+    %w[completion] + TicketMetadata::DEFAULT_OPTIONS.keys.map { |kind| "with_#{kind}_option" }
+  end
+
+  # これがないと、選択肢の id "1" が true に変換されてしまう
+  def self.ransackable_scopes_skip_sanitize_args
+    ransackable_scopes
   end
 
   def self.ransackable_associations(_auth_object = nil)
     []
+  end
+
+  # 操作した本人と、チケットを閲覧できないユーザー（招待未承諾・除外済み）には通知しない
+  def notifiable?(user, actor:)
+    user.present? && user != actor && project.accessible_by?(user)
   end
 
 private

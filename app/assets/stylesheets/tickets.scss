@@ -1,3 +1,43 @@
 // Place all the styles related to the tickets controller here.
 // They will automatically be included in application.css.
 // You can use Sass (SCSS) here: http://sass-lang.com/
+
+.ticket-title-closed {
+  color: #777;
+  text-decoration: line-through;
+}
+
+.ticket-summary {
+  margin: 5px 0;
+}
+
+/* 選択肢の編集画面: 1 つの選択肢を 1 行に並べる */
+.ticket-options .list-group-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+
+  form:first-child {
+    display: flex;
+    flex: 1 1 320px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  label {
+    flex-shrink: 0;
+    margin: 0;
+    font-weight: normal;
+  }
+
+  input {
+    width: auto;
+    margin: 0;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+  }
+}
