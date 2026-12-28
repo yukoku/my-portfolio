@@ -1,0 +1,34 @@
+<% count = tickets.size %>
+<div class='panel panel-<%= style %>' id='<%= id %>'>
+  <div class='panel-heading'>
+    <h3 class='panel-title'>
+      <span class='glyphicon glyphicon-<%= icon %>' aria-hidden='true'></span>
+      <%= heading %>
+      <span class='badge'><%= count %></span>
+    </h3>
+  </div>
+  <% if count.zero? %>
+    <div class='panel-body text-muted'><%= empty %></div>
+  <% else %>
+    <ul class='list-group'>
+      <% tickets.limit(Dashboard::TICKET_LIMIT).each do |ticket| %>
+        <li class='list-group-item dashboard-ticket'>
+          <div class='dashboard-ticket-main'>
+            <%= link_to ticket.title, project_ticket_path(ticket.project_id, ticket) %>
+            <div class='small text-muted'><%= ticket.project.name %></div>
+          </div>
+          <div class='dashboard-ticket-due text-right'>
+            <strong><%= due_distance_label(ticket.due_on) %></strong>
+            <div class='small text-muted'><%= ticket.due_on %></div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+    <% if count > Dashboard::TICKET_LIMIT %>
+      <div class='panel-footer text-right'>
+        <%= t("dashboard.more", count: count - Dashboard::TICKET_LIMIT) %>
+        <%= link_to t("ticket.header.top"), tickets_path(current_user) %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

@@ -24,6 +24,26 @@ ja:
       flash:
         deleted: "ユーザーを削除しました。"
         forbidden_change_profile_for_test_user: "テストユーザーに対する変更はできません"
+  dashboard:
+    title: 'ダッシュボード'
+    more: '他 %{count} 件'
+    overdue:
+      heading: '期限切れの担当チケット'
+      empty: '期限切れのチケットはありません'
+    due_soon:
+      heading: '%{days}日以内に期限が来る担当チケット'
+      empty: '期限が近いチケットはありません'
+    due:
+      today: '今日まで'
+      overdue: '%{count}日超過'
+      remaining: 'あと%{count}日'
+    progress:
+      heading: '参加プロジェクトの進捗'
+      empty: '参加しているプロジェクトはありません。'
+      no_tickets: 'チケットはまだありません'
+      bar_label: '%{project}の進捗'
+      finished: '完了 %{finished} / %{total} 件'
+      overdue: '期限切れ %{count} 件'
   project:
     title:
       new: '新しいプロジェクト'

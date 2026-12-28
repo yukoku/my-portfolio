@@ -5,6 +5,11 @@ class ApplicationController < ActionController::Base
   before_action :set_current_user
 
   protected
+  # ログイン前に開こうとしたページがあればそこへ、なければダッシュボードへ移動する
+  def after_sign_in_path_for(resource)
+    stored_location_for(resource) || dashboard_path
+  end
+
   def set_current_user
     Current.user = current_user
   end

@@ -1,0 +1,20 @@
+.dashboard-ticket,
+.dashboard-project-heading {
+  display: flex;
+  justify-content: space-between;
+}
+
+.dashboard-ticket-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-ticket-due {
+  flex-shrink: 0;
+  margin-left: 15px;
+}
+
+.dashboard-progress {
+  height: 12px;
+  margin: 8px 0;
+}
