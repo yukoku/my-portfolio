@@ -13,5 +13,5 @@
 //= require rails-ujs
 //= require activestorage
 //= require_tree .
-//= require jquery
+//= require jquery3
 //= require bootstrap-sprockets
