@@ -25,7 +25,8 @@ crumb :project do |project|
 end
 
 crumb :project_ticket do |project, ticket|
-  link ticket.title || "New ticket", project_ticket_path(project, ticket)
+  # 編集エラー時に入力中の（空の）タイトルではなく保存済みのタイトルを表示する
+  link ticket.title_was || "New ticket", project_ticket_path(project, ticket)
   parent :project, project
 end
 
