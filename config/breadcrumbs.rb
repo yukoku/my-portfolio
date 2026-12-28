@@ -24,6 +24,11 @@ crumb :project do |project|
   parent :projects
 end
 
+crumb :project_board do |project|
+  link "Board", project_board_path(project)
+  parent :project, project
+end
+
 crumb :project_ticket do |project, ticket|
   # 編集エラー時に入力中の（空の）タイトルではなく保存済みのタイトルを表示する
   link ticket.title_was || "New ticket", project_ticket_path(project, ticket)

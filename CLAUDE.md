@@ -31,6 +31,7 @@ docker compose run --rm web bundle exec rubocop
 - `Project` ↔ `User` は `ProjectMember` 経由の多対多。`ProjectMember` は `owner` フラグ、`accepted_project_invitation`、`project_invitation_token`（MD5 ハッシュ化して保存）を持つ。プロジェクト作成者は `owner: true, accepted_project_invitation: true` のメンバーとして登録される。
 - `Ticket` は `creator` / `assignee`（どちらも `User`、optional）を持つ。`User` 削除時は `before_destroy` でチケットの `creator_id`/`assignee_id` を nil にする。
 - チケットの「種別・ステータス・優先度」はカラムではなく EAV 構造：`TicketMetadata`（プロジェクトごとの項目定義、`Project` の `after_create` でデフォルト 3 項目を I18n 文字列から生成）と `TicketMetadataValue`（チケットごとの値、`accepts_nested_attributes_for`）。`TicketsController#new/edit` で未作成の metadata 分の value を build してフォームに渡す。
+- カンバンボード（`BoardsController#show`、`/projects/:project_id/board`）はステータスの選択肢ごとに列を作る。移動の保存は `TicketStatusesController#update`（JSON）。カードの並び（期日、ID 順）はサーバーと `board.js` の両方に書かれているので、変える場合はそろえる。ドラッグには `vendor/assets/javascripts/sortable.js`（SortableJS）を使う。
 - 添付ファイルは `Ticket has_many_attached :attached_files`。モデル側で 1 ファイル 512KB 以下・最大 10 ファイルのバリデーション。未添付 blob の削除は `lib/tasks/scheduler.rake`（Heroku Scheduler 用）。
 
 ### 認可

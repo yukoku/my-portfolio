@@ -114,6 +114,15 @@ ja:
       normal: '普通'
       low: '低い'
       very_low: 'とても低い'
+  board:
+    title: 'カンバンボード'
+    help: 'カードを別の列へドラッグするか、カードの中でステータスを選ぶと移動できます。'
+    change_status: '「%{ticket}」のステータス'
+    flash:
+      moved: '「%{ticket}」を「%{status}」に移動しました。'
+      failed: '移動を保存できませんでした。ページを再読み込みして、もう一度お試しください。'
+      status_not_found: '移動先のステータスが見つかりません。ページを再読み込みしてください。'
+      forbidden: 'このプロジェクトを操作する権限がありません。'
   comment:
     placeholder: 'コメントを書く'
     title:

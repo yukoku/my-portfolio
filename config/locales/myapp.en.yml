@@ -113,6 +113,15 @@ en:
       normal: 'normal'
       low: 'low'
       very_low: 'very low'
+  board:
+    title: 'Kanban board'
+    help: 'Drag a card to another column, or choose a status on the card, to move it.'
+    change_status: 'Status of "%{ticket}"'
+    flash:
+      moved: 'Moved "%{ticket}" to "%{status}".'
+      failed: 'The move could not be saved. Reload the page and try again.'
+      status_not_found: 'That status no longer exists. Reload the page.'
+      forbidden: 'You do not have permission to change this project.'
   comment:
     placeholder: 'write a comment'
     title:

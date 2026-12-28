@@ -1,0 +1,20 @@
+<%= content_tag :li, id: "board-ticket-#{ticket.id}", class: 'board-card',
+                data: { board_card: true, ticket_id: ticket.id, due_on: ticket.due_on.to_s,
+                        url: project_ticket_status_path(@project, ticket) } do %>
+  <%= link_to ticket.title, project_ticket_path(@project, ticket), class: 'board-card-title' %>
+  <div class='board-card-meta'>
+    <% if ticket.priority_option %>
+      <span><%= t("ticket.item.priority") %>: <%= ticket.priority_option.name %></span>
+    <% end %>
+    <% if ticket.assignee %>
+      <span><span class='glyphicon glyphicon-user' aria-hidden='true'></span> <%= ticket.assignee.name %></span>
+    <% end %>
+    <% if ticket.due_on %>
+      <span class='<%= "board-card-overdue" if ticket.due_on.past? %>'><%= t("ticket.item.due_on") %>: <%= ticket.due_on %></span>
+    <% end %>
+  </div>
+  <%# 選び直した値がブラウザの再読み込みで復元され、列と食い違うのを防ぐ %>
+  <%= select_tag nil, options_from_collection_for_select(@statuses, :id, :name, status.id),
+                 class: 'form-control', autocomplete: 'off', data: { board_select: true },
+                 aria: { label: t("board.change_status", ticket: ticket.title) } %>
+<% end %>

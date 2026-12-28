@@ -1,0 +1,28 @@
+<% breadcrumb :project_board, @project %>
+<% provide(:title, t("board.title")) %>
+<h1><%= @project.name %></h1>
+<p class='text-center'>
+  <%= link_to t("project.title.show.tickets"), project_path(@project) %>
+  |
+  <%= link_to t("project.tickets.create"), new_project_ticket_path(@project) %>
+</p>
+
+<%= content_tag :div, data: { board: true, error_message: t("board.flash.failed") } do %>
+  <p class='text-muted'><%= t("board.help") %></p>
+  <p class='board-message' role='status' data-board-message></p>
+  <div class='board-columns'>
+    <% @statuses.each do |status| %>
+      <% tickets = @tickets_by_status.fetch(status, []) %>
+      <section class='board-column <%= "board-column-closed" if status.closed? %>' data-board-column
+               aria-labelledby='board-status-<%= status.id %>'>
+        <h2>
+          <span id='board-status-<%= status.id %>'><%= status.name %></span>
+          <span class='badge' data-board-count><%= tickets.size %></span>
+        </h2>
+        <ul class='board-list' data-board-list data-option-id='<%= status.id %>'>
+          <%= render partial: 'boards/card', collection: tickets, as: :ticket, locals: { status: status } %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+<% end %>
