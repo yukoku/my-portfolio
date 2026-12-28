@@ -22,6 +22,20 @@ RSpec.describe Ticket, type: :model do
     expect(ticket).to be_valid
   end
 
+  it "is invalid without title" do
+    [nil, "", " ", "\u3000"].each do |title|
+      ticket = FactoryBot.build(:ticket, title: title, project: project)
+      expect(ticket).to be_invalid
+      expect(ticket.errors[:title]).to include(I18n.t("errors.messages.blank"))
+    end
+  end
+
+  it "does not allow null title at the database level" do
+    ticket = FactoryBot.create(:ticket, project: project)
+    ticket.title = nil
+    expect { ticket.save!(validate: false) }.to raise_error(ActiveRecord::NotNullViolation)
+  end
+
   it "is valid with due on today" do
     ticket = FactoryBot.build(:ticket, due_on: Time.zone.now)
     ticket.project_id = project.id
