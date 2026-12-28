@@ -1,0 +1,40 @@
+<% breadcrumb :ticket_metadata_options, @project %>
+<% provide(:title, t("ticket_metadata_option.title.index")) %>
+<h2><%= t("ticket_metadata_option.title.index") %></h2>
+<p><%= t("ticket_metadata_option.description") %></p>
+
+<% @metadata.each do |metadata| %>
+  <div class='panel panel-default ticket-options' id="ticket-metadata-<%= metadata.id %>">
+    <div class='panel-heading'><strong><%= metadata.name %></strong></div>
+    <ul class='list-group'>
+      <% metadata.options.each_with_index do |option, i| %>
+        <li class='list-group-item' id="ticket-option-<%= option.id %>">
+          <%= form_with(model: option, url: project_ticket_metadata_option_path(@project, option), local: true) do |f| %>
+            <%= f.text_field :name, id: "option-name-#{option.id}", 'aria-label': t("activerecord.attributes.ticket_metadata_option.name"), class: 'form-control' %>
+            <% if metadata.status? %>
+              <label><%= f.check_box :closed, id: "option-closed-#{option.id}" %> <%= t("ticket_metadata_option.closed") %></label>
+            <% end %>
+            <%= f.submit t("ticket_metadata_option.crud.update"), class: 'btn btn-default' %>
+          <% end %>
+          <%= button_to t("ticket_metadata_option.crud.up"), move_project_ticket_metadata_option_path(@project, option, direction: "up"),
+                        method: :patch, disabled: i.zero?, class: 'btn btn-default' %>
+          <%= button_to t("ticket_metadata_option.crud.down"), move_project_ticket_metadata_option_path(@project, option, direction: "down"),
+                        method: :patch, disabled: i == metadata.options.size - 1, class: 'btn btn-default' %>
+          <%= button_to t("ticket_metadata_option.crud.delete"), project_ticket_metadata_option_path(@project, option),
+                        method: :delete, class: 'btn btn-danger', data: { confirm: t("ticket_metadata_option.crud.confirm_delete") } %>
+        </li>
+      <% end %>
+      <li class='list-group-item'>
+        <%= form_with(scope: :ticket_metadata_option, url: project_ticket_metadata_options_path(@project), local: true) do |f| %>
+          <%= hidden_field_tag :ticket_metadata_id, metadata.id, id: nil %>
+          <%= f.text_field :name, id: "new-option-name-#{metadata.id}", placeholder: t("ticket_metadata_option.new_name"),
+                                  'aria-label': t("ticket_metadata_option.new_name"), class: 'form-control' %>
+          <% if metadata.status? %>
+            <label><%= f.check_box :closed, id: "new-option-closed-#{metadata.id}" %> <%= t("ticket_metadata_option.closed") %></label>
+          <% end %>
+          <%= f.submit t("ticket_metadata_option.crud.create"), class: 'btn btn-primary' %>
+        <% end %>
+      </li>
+    </ul>
+  </div>
+<% end %>
