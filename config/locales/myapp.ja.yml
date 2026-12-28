@@ -75,6 +75,24 @@ ja:
       create: 'チケットを作成する'
       count: 'チケット数'
   ticket:
+    history:
+      title: '変更履歴'
+      created: 'チケットを作成'
+      empty_value: '(なし)'
+      deleted_user: '削除されたユーザー'
+      before: '変更前'
+      after: '変更後'
+      show_text: '内容を表示'
+      show_older: '以前の履歴を表示 (%{count}件)'
+    conflict:
+      title: '編集中に、他の人がこのチケットを更新しました'
+      description: 'まだ保存されていません。内容を確認して、もう一度更新ボタンを押してください。'
+      latest: '最新の値'
+      merged: '取り込み済み'
+      merged_note: '他の人の変更をフォームに反映しました。'
+      kept_mine: '要確認'
+      kept_mine_note: 'フォームにはあなたの入力が残っています。このまま更新すると、最新の値を上書きします。'
+      files_discarded: '選択した添付ファイルは保存されていません。もう一度選択してください。'
     title:
       new: '新しいチケットを作成する'
       edit: 'チケットを編集する'
@@ -146,6 +164,15 @@ ja:
         created: '選択肢を追加しました。'
         updated: '選択肢を更新しました。'
         deleted: '選択肢を削除しました。'
+  board:
+    title: 'カンバンボード'
+    help: 'カードを別の列へドラッグするか、カードの中でステータスを選ぶと移動できます。'
+    change_status: '「%{ticket}」のステータス'
+    flash:
+      moved: '「%{ticket}」を「%{status}」に移動しました。'
+      failed: '移動を保存できませんでした。ページを再読み込みして、もう一度お試しください。'
+      status_not_found: '移動先のステータスが見つかりません。ページを再読み込みしてください。'
+      forbidden: 'このプロジェクトを操作する権限がありません。'
   comment:
     placeholder: 'コメントを書く'
     title:

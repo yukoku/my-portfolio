@@ -69,6 +69,8 @@
       </div>
     </section>
 
+    <%= render 'tickets/histories', ticket: @ticket %>
+
     <section class="ticket-comment">
       <h2><%= I18n.t("comment.title.index") %></h2>
       <table class='table table-hover'>

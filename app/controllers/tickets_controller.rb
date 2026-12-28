@@ -23,7 +23,7 @@ class TicketsController < ApplicationController
 
   def create
     @project = Project.find(params[:project_id])
-    @ticket = Ticket.new(ticket_params)
+    @ticket = Ticket.new(ticket_params.except(:lock_version))
     @ticket.creator_id = current_user.id
     @ticket.project_id = @project.id
     if @ticket.save
@@ -46,14 +46,16 @@ class TicketsController < ApplicationController
 
   def update
     @project = Project.find(params[:project_id])
-    @ticket = Ticket.find(params[:id])
-    if @ticket.update(ticket_params)
+    @ticket_update = TicketUpdate.new(Ticket.find(params[:id]), ticket_params)
+    saved = @ticket_update.save
+    @ticket = @ticket_update.ticket
+    if saved
       notify_assignee if @ticket.saved_change_to_assignee_id?
       flash[:success] = I18n.t("#{Constants::TICKET_CRUD_FLASH}.updated")
       redirect_to project_ticket_url(@project, @ticket)
     else
       @ticket.build_missing_metadata_values
-      render 'edit'
+      render 'edit', status: @ticket_update.conflict? ? :conflict : :ok
     end
   end
 
@@ -68,7 +70,7 @@ class TicketsController < ApplicationController
   def destroy_attached_file
     if @ticket.attached_files.attached?
       @attached_file = @ticket.attached_files.find_by(id: params[:attached_file_id])
-      @attached_file&.purge_later
+      @ticket.remove_attached_file(@attached_file) if @attached_file
       redirect_to project_ticket_url(@project, @ticket)
     end
   end
@@ -83,7 +85,7 @@ private
   end
 
   def ticket_params
-    params.require(:ticket).permit(:title, :description, :due_on, :assignee_id,
+    params.require(:ticket).permit(:title, :description, :due_on, :assignee_id, :lock_version,
                                    attached_files: [],
                                    ticket_metadata_values_attributes: %i[id ticket_metadata_id ticket_metadata_option_id])
   end
