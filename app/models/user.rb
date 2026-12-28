@@ -6,6 +6,8 @@ class User < ApplicationRecord
 
   has_many :project_members, dependent: :destroy
   has_many :projects, through: :project_members
+  has_many :accepted_project_members, -> { accepted }, class_name: "ProjectMember"
+  has_many :accepted_projects, through: :accepted_project_members, source: :project
   has_many :assigned_tickets, class_name: "Ticket", foreign_key: "assignee_id"
   has_many :created_tickets, class_name: "Ticket", foreign_key: "creator_id"
   has_many :comments, dependent: :destroy

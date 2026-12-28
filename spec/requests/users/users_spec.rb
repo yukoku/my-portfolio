@@ -46,5 +46,21 @@ RSpec.describe "Users", type: :request do
         expect(response).to redirect_to(root_url)
       end
     end
+
+    describe "Get #show" do
+      it "links to a shared project only after accepting the invitation" do
+        other_user = FactoryBot.create(:user)
+        project = other_user.projects.first
+        project_member = FactoryBot.create(:project_member, :not_accepted_invitation,
+                                           user: @user, project: project, owner: false)
+        get user_path(other_user)
+        expect(response).to have_http_status(200)
+        expect(response.body).to_not include(%(href="#{project_path(project)}"))
+
+        project_member.update!(accepted_project_invitation: true)
+        get user_path(other_user)
+        expect(response.body).to include(%(href="#{project_path(project)}"))
+      end
+    end
   end
 end

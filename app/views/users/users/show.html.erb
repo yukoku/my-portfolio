@@ -14,7 +14,7 @@
       <h2><%= t("project.title.index") %></h2>
       <% @user.projects.each do |project| %>
         <ul class='list-group'>
-        <% if project.users.exists?(current_user.id) %>
+        <% if project.accessible_by?(current_user) %>
           <li class='list-group-item'><%= link_to project.name, project_path(project) %></li>
         <% else %>
           <li class='list-group-item'><%= project.name %></li>

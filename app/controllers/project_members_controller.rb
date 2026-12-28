@@ -1,5 +1,6 @@
 class ProjectMembersController < ApplicationController
   before_action :project_owner, only: %i[new create destroy]
+  before_action :member_of_project, only: %i[destroy]
   before_action :confirm_token, only: %i[edit update]
   before_action :inviting_member, only: %i[edit update]
   before_action :already_accepted, only: %i[update]
@@ -44,8 +45,7 @@ class ProjectMembersController < ApplicationController
   end
 
   def destroy
-    ProjectMember.find(params[:id]).destroy
-    @project = Project.find(params[:project_id])
+    @project_member.destroy
     flash[:success] = I18n.t("#{Constants::PROJECT_MEMBER_INVITATION_FLASH}.deleted")
     redirect_to project_path(@project)
   end
@@ -58,7 +58,12 @@ private
 
   def project_owner
     @project = Project.find(params[:project_id])
-    redirect_to(root_url) unless @project&.project_members.where(user_id: current_user.id).first&.owner || current_user.admin?
+    redirect_to(root_url) unless @project.manageable_by?(current_user)
+  end
+
+  def member_of_project
+    @project_member = @project.project_members.find_by(id: params[:id])
+    redirect_to(root_url) unless @project_member
   end
 
   def encript_token(token)
