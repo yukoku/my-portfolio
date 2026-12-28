@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 8.1 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
+プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 8.1 / MySQL 8.4 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
 
 ## 開発環境とコマンド
 
