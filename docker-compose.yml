@@ -25,15 +25,14 @@ services:
     ports:
       - 4444:4444
   db:
-    image: mysql:8.4
+    image: mysql:5.7
     environment:
       MYSQL_ROOT_PASSWORD: password
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
     ports:
       - '3307:3306'
     volumes:
-      # 5.7 のデータは 8.4 で直接開けないため、旧 mysql_data とは別のボリュームを使う
-      - mysql84_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
 volumes:
   bundle_ruby34:
-  mysql84_data:
+  mysql_data:
