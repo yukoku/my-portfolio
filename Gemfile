@@ -6,7 +6,7 @@ ruby '3.0.7'
 gem 'rails', '~> 7.0.8'
 gem 'sprockets-rails'
 gem 'bootstrap-sass', '>= 3.3.7'
-gem 'jquery-rails', '~> 4.3.5'
+gem 'jquery-rails', '~> 4.6'
 gem 'mysql2', '>= 0.4.4', '< 0.6.0'
 gem 'puma', '~> 6.4'
 gem 'sass-rails', '~> 6.0'
@@ -56,7 +56,7 @@ group :development do
 end
 
 group :production do
-  gem 'aws-sdk-s3', '~> 1.46', require: false
+  gem 'aws-sdk-s3', '~> 1.208', require: false
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
