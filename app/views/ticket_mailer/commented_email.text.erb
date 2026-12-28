@@ -1,0 +1,7 @@
+<%= t("ticket.mail.hello", recipient: @recipient.name) %>
+
+<%= t("ticket.mail.commented.body", actor: @comment.user.name, project: @project.name, ticket: @ticket.title) %>
+
+<%= @comment.content %>
+
+<%= t("ticket.mail.open_ticket") %>: <%= project_ticket_url(@project, @ticket) %>

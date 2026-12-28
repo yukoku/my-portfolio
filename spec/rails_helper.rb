@@ -50,7 +50,7 @@ rescue ActiveRecord::PendingMigrationError => e
 end
 RSpec.configure do |config|
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
-  config.fixture_path = "#{::Rails.root}/spec/fixtures"
+  config.fixture_paths = ["#{::Rails.root}/spec/fixtures"]
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false
@@ -89,6 +89,11 @@ RSpec.configure do |config|
   config.before(:each, type: :system, js: true) do
     driven_by :selenium_remote
     Capybara.app_host = "http://#{Capybara.server_host}:#{Capybara.server_port}"
+  end
+
+  # ブラウザの操作による DB の変更は別の接続で行われ、テスト側のクエリキャッシュには反映されない
+  config.around(:each, type: :system, js: true) do |example|
+    ActiveRecord::Base.uncached { example.run }
   end
 
   config.before(:suite) do

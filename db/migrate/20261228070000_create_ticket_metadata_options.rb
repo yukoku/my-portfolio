@@ -33,7 +33,8 @@ class CreateTicketMetadataOptions < ActiveRecord::Migration[7.0]
     add_column :ticket_metadata, :kind, :string
     add_index :ticket_metadata, %i[project_id kind], unique: true
 
-    create_table :ticket_metadata_options do |t|
+    # DB の既定の文字コードに左右されないよう、既存の表と同じ utf8 にする
+    create_table :ticket_metadata_options, charset: "utf8" do |t|
       t.references :ticket_metadata, foreign_key: true, null: false, index: false
       t.string :name, null: false
       t.integer :position, null: false, default: 0

@@ -93,6 +93,15 @@ en:
       attached_file: 'attached file'
     header:
       top: 'assignee tickets'
+    mail:
+      hello: 'Hello, %{recipient}'
+      open_ticket: 'Open the ticket'
+      assigned:
+        subject: '[%{project}] You have been assigned to "%{ticket}"'
+        body: '%{actor} assigned you to a ticket in the %{project} project.'
+      commented:
+        subject: '[%{project}] New comment on "%{ticket}"'
+        body: '%{actor} commented on "%{ticket}" in the %{project} project.'
     crud:
       edit: 'edit'
       delete: 'delete'

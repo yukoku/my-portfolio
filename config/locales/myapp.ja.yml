@@ -90,6 +90,15 @@ ja:
       attached_file: '添付ファイル'
     header:
       top: '担当チケット一覧'
+    mail:
+      hello: "こんにちは、%{recipient}さん"
+      open_ticket: 'チケットを開く'
+      assigned:
+        subject: '[%{project}] 「%{ticket}」の担当者になりました'
+        body: '%{actor}さんが%{project}プロジェクトのチケットの担当者にあなたを設定しました。'
+      commented:
+        subject: '[%{project}] 「%{ticket}」にコメントが付きました'
+        body: '%{actor}さんが%{project}プロジェクトの「%{ticket}」にコメントしました。'
     crud:
       edit: '編集'
       delete: '削除'
