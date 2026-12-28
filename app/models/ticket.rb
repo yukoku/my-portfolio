@@ -20,21 +20,22 @@ class Ticket < ApplicationRecord
     []
   end
 
+  # 操作した本人と、チケットを閲覧できないユーザー（招待未承諾・除外済み）には通知しない
+  def notifiable?(user, actor:)
+    user.present? && user != actor && project.accessible_by?(user)
+  end
+
 private
 
   def validate_file_size
     return unless attached_files.attached?
     attached_files.each do |file|
-      if file.blob.byte_size > 512.kilobytes
-        errors.add(:file, I18n.t("errors.messages.file_too_large", file_size: "512Kbyte"))
-      end
+      errors.add(:file, I18n.t("errors.messages.file_too_large", file_size: "512Kbyte")) if file.blob.byte_size > 512.kilobytes
     end
   end
 
   def validate_file_count
     return unless attached_files.attached?
-    if attached_files.count > 10
-      errors.add(:file, I18n.t("errors.messages.file_too_many", file_count: 10))
-    end
+    errors.add(:file, I18n.t("errors.messages.file_too_many", file_count: 10)) if attached_files.count > 10
   end
 end
