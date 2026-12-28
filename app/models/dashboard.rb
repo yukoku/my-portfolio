@@ -48,7 +48,7 @@ class Dashboard
   def my_unfinished_tickets
     tickets = @user.assigned_tickets
     tickets = tickets.where(project_id: @user.accepted_projects.select(:id)) unless @user.admin?
-    tickets.not_closed.includes(:project).order(:due_on, :id)
+    tickets.not_closed.includes(:project).order_by_due_on
   end
 
   # 期日のないプロジェクトは最後に並べる

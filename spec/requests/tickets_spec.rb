@@ -305,7 +305,7 @@ RSpec.describe "Tickets", type: :request do
       expect(response.body).to_not include("finished")
     end
 
-    # MySQL の id は 1 から始まり、ransack は "1" を true に変換し得るので、id が 1 の選択肢でも確認する
+    # id は 1 から始まり、ransack は "1" を true に変換し得るので、id が 1 の選択肢でも確認する
     it "filters by an option whose id is 1" do
       TicketMetadataOption.where(id: 1).delete_all
       done = option("status", "完了")

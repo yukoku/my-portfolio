@@ -21,7 +21,7 @@ This is my portfolio site. This app is project management tool.
 使用している技術一覧
 - Ruby on Rails
 - rspec
-- my sql
+- PostgreSQL
 - heroku
 - S3(AWS)
 - bootstrap3

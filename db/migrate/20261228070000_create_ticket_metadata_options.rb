@@ -33,8 +33,7 @@ class CreateTicketMetadataOptions < ActiveRecord::Migration[7.0]
     add_column :ticket_metadata, :kind, :string
     add_index :ticket_metadata, %i[project_id kind], unique: true
 
-    # DB の既定の文字コードに左右されないよう、既存の表と同じ utf8 にする
-    create_table :ticket_metadata_options, charset: "utf8" do |t|
+    create_table :ticket_metadata_options do |t|
       t.references :ticket_metadata, foreign_key: true, null: false, index: false
       t.string :name, null: false
       t.integer :position, null: false, default: 0
@@ -52,7 +51,9 @@ class CreateTicketMetadataOptions < ActiveRecord::Migration[7.0]
     convert_values_to_options
     set_default_status
 
-    add_index :ticket_metadata_values, %i[ticket_id ticket_metadata_id], unique: true
+    # 自動で付く名前は PostgreSQL の上限（63 文字）を超えるため、短い名前を指定する
+    add_index :ticket_metadata_values, %i[ticket_id ticket_metadata_id],
+              unique: true, name: "index_ticket_metadata_values_on_ticket_and_metadata"
     remove_index :ticket_metadata_values, :ticket_id
     remove_column :ticket_metadata_values, :value
   end

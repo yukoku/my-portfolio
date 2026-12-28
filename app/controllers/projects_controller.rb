@@ -8,10 +8,7 @@ class ProjectsController < ApplicationController
            else
              current_user.accepted_projects
            end
-    @projects = base.includes(:tickets, :project_members).order(:due_on).page(params[:page]).per(Constants::PER)
-    # MEMO:
-    # ↓Mysqlのバージョンが古くてエラーになる
-    # @tickets_count = Ticket.where(project: @projects).group(:project_id).count
+    @projects = base.includes(:tickets, :project_members).order_by_due_on.page(params[:page]).per(Constants::PER)
     @tickets_count = @projects.to_h do |p|
       [p.id, p.tickets.size]
     end
@@ -22,7 +19,7 @@ class ProjectsController < ApplicationController
 
   def show
     @can_manage_project = @project.manageable_by?(current_user)
-    @search = @project.tickets.with_metadata.includes(:assignee).order(:due_on).ransack(params[:q])
+    @search = @project.tickets.with_metadata.includes(:assignee).order_by_due_on.ransack(params[:q])
     @tickets = @search.result.page(params[:page]).per(Constants::PER)
     @filter_metadata = @project.ticket_metadata.where.not(kind: nil).includes(:options).order(:id)
   end

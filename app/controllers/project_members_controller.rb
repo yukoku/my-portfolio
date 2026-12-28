@@ -6,7 +6,7 @@ class ProjectMembersController < ApplicationController
   before_action :already_accepted, only: %i[update]
 
   def new
-    @users = User.where.not(confirmed_at: nil)
+    @users = User.confirmed.order(:id)
     @project_member = ProjectMember.new
     @project = Project.find_by(id: params[:project_id])
   end
@@ -26,7 +26,7 @@ class ProjectMembersController < ApplicationController
     flash[:success] = I18n.t("#{Constants::PROJECT_MEMBER_INVITATION_FLASH}.invited", user: @user.name)
     redirect_to project_path(@project)
     else
-      @users = User.where.not(confirmed_at: nil)
+      @users = User.confirmed.order(:id)
       render 'new'
     end
   end

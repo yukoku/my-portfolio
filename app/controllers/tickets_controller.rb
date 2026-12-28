@@ -17,7 +17,7 @@ class TicketsController < ApplicationController
            else
              current_user.assigned_tickets.where(project: current_user.accepted_projects)
            end
-    @search = base.with_metadata.includes(:project, :assignee).order(:due_on).ransack(params[:q])
+    @search = base.with_metadata.includes(:project, :assignee).order_by_due_on.ransack(params[:q])
     @tickets = @search.result.page(params[:page]).per(Constants::PER)
   end
 

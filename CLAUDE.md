@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 8.1 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
+プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 8.1 / PostgreSQL 18 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku（DB は `DATABASE_URL`）+ S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
 
 ## 開発環境とコマンド
 
@@ -61,6 +61,7 @@ docker compose run --rm web bundle exec rubocop
 `TicketMailer` を `TicketsController` / `CommentsController` から `deliver_later` で送信する。担当者の変更時は新しい担当者へ、コメント時は担当者と作成者へ送る。送信先は `Ticket#notifiable?` で絞り、操作した本人とチケットを閲覧できないユーザーには送らない。
 
 ### その他の慣習
+- PostgreSQL は `ORDER BY` がないと更新した行の順番が変わるため、一覧には必ず並び順を指定する。期限順は `order_by_due_on`（期限なしが先頭、同日は id 順）を使う。
 - flash メッセージやページサイズは `config/initializers/constants.rb` の `Constants` モジュール（I18n キーのプレフィックス、`PER = 5`）を参照する。ユーザー向け文言は `config/locales/myapp.{ja,en}.yml` に追加する。
 - 検索は ransack 4。検索対象を増やす場合は `Ticket.ransackable_attributes` / `ransackable_associations` / `ransackable_scopes` の許可リストに追加が必要。
 - パンくずは gretel（`config/breadcrumbs.rb`）、ページネーションは kaminari。

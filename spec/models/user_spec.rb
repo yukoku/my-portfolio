@@ -41,4 +41,11 @@ RSpec.describe User, type: :model do
     other_user.valid?
     expect(other_user.errors[:name]).to include(I18n.t("errors.messages.taken"))
   end
+
+  it "is invalid with a name that differs only in case" do
+    FactoryBot.create(:user, name: "Taro")
+    other_user = FactoryBot.build(:user, name: "taro", email: "other@example.com")
+    other_user.valid?
+    expect(other_user.errors[:name]).to include(I18n.t("errors.messages.taken"))
+  end
 end

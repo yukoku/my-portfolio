@@ -4,7 +4,7 @@ class BoardsController < ApplicationController
   def show
     @statuses = @project.ticket_metadata.find_by!(kind: "status").options
     # app/assets/javascripts/board.js の並べ替えと順序をそろえる
-    @tickets_by_status = @project.tickets.with_metadata.includes(:assignee).order(:due_on, :id)
+    @tickets_by_status = @project.tickets.with_metadata.includes(:assignee).order_by_due_on
                                  .group_by(&:status_option)
   end
 
