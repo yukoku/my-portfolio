@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_070000) do
   create_table "active_storage_attachments", charset: "utf8", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -75,17 +75,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_060000) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "kind"
+    t.index ["project_id", "kind"], name: "index_ticket_metadata_on_project_id_and_kind", unique: true
     t.index ["project_id"], name: "index_ticket_metadata_on_project_id"
+  end
+
+  create_table "ticket_metadata_options", charset: "utf8", force: :cascade do |t|
+    t.bigint "ticket_metadata_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "closed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ticket_metadata_id", "name"], name: "index_ticket_metadata_options_on_ticket_metadata_id_and_name", unique: true
   end
 
   create_table "ticket_metadata_values", charset: "utf8", force: :cascade do |t|
     t.bigint "ticket_metadata_id", null: false
     t.bigint "ticket_id", null: false
-    t.string "value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["ticket_id"], name: "index_ticket_metadata_values_on_ticket_id"
+    t.bigint "ticket_metadata_option_id"
+    t.index ["ticket_id", "ticket_metadata_id"], name: "index_ticket_metadata_values_on_ticket_id_and_ticket_metadata_id", unique: true
     t.index ["ticket_metadata_id"], name: "index_ticket_metadata_values_on_ticket_metadata_id"
+    t.index ["ticket_metadata_option_id"], name: "index_ticket_metadata_values_on_ticket_metadata_option_id"
   end
 
   create_table "tickets", charset: "utf8", force: :cascade do |t|
@@ -136,7 +149,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_060000) do
   add_foreign_key "project_members", "projects"
   add_foreign_key "project_members", "users"
   add_foreign_key "ticket_metadata", "projects"
+  add_foreign_key "ticket_metadata_options", "ticket_metadata", column: "ticket_metadata_id"
   add_foreign_key "ticket_metadata_values", "ticket_metadata", column: "ticket_metadata_id"
+  add_foreign_key "ticket_metadata_values", "ticket_metadata_options"
   add_foreign_key "ticket_metadata_values", "tickets"
   add_foreign_key "tickets", "projects"
   add_foreign_key "tickets", "users", column: "assignee_id"
