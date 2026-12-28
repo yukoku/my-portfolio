@@ -33,6 +33,7 @@ docker compose run --rm web bundle exec rubocop
 - チケットの「種別・ステータス・優先度」はカラムではなく EAV 構造：`TicketMetadata`（プロジェクトごとの項目定義。項目は名前ではなく `kind` = `attribute` / `status` / `priority` で区別する）、`TicketMetadataOption`（選択肢。`position` 順に並び、`closed` のステータスは「完了」扱い）、`TicketMetadataValue`（チケットごとに選んだ選択肢、`accepts_nested_attributes_for`）。デフォルトの項目と選択肢は `Project` の `after_create` で I18n 文字列から生成する。
   - 読み書きは `ticket.status_option` / `ticket.update(status_option: option)`（`priority_option`、`attribute_option` も同様）、完了の判定は `Ticket.closed` / `Ticket.not_closed` / `ticket.closed?` を使う。一覧では `Ticket.with_metadata` で N+1 を防ぐ。
   - ステータスは必須で、作成時に最初の未完了の選択肢が入る。他の項目は未設定があり得る。使用中の選択肢は削除できない。
+- カンバンボード（`BoardsController#show`、`/projects/:project_id/board`）はステータスの選択肢ごとに列を作る。移動の保存は `TicketStatusesController#update`（JSON）。カードの並び（期日、ID 順）はサーバーと `board.js` の両方に書かれているので、変える場合はそろえる。ドラッグには `vendor/assets/javascripts/sortable.js`（SortableJS）を使う。
 - 添付ファイルは `Ticket has_many_attached :attached_files`。モデル側で 1 ファイル 512KB 以下・最大 10 ファイルのバリデーション。未添付 blob の削除は `lib/tasks/scheduler.rake`（Heroku Scheduler 用）。
 
 ### 変更履歴と同時編集の防止
