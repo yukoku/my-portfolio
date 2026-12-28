@@ -1,8 +1,9 @@
 require 'rails_helper'
 
-RSpec.describe "ImageMagick policy" do
+# Active Storage に組み込まれた制限 (GHSA-f3w6-w445-fwh9) が有効なままかを確認する
+RSpec.describe ActiveStorage::ImageMagick do
   def convert(*args)
-    MiniMagick::Tool::Convert.new { |command| command.merge!(args) }
+    MiniMagick.convert { |command| command.merge!(args) }
   end
 
   let(:dir) { Dir.mktmpdir }

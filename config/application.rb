@@ -20,7 +20,7 @@ Bundler.require(*Rails.groups)
 module Myportfolio
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.2
+    config.load_defaults 8.1
     # 7.0 以降のデフォルトは :vips だが、既存環境は ImageMagick (mini_magick) を使用
     config.active_storage.variant_processor = :mini_magick
 

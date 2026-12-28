@@ -3,7 +3,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
 ruby '3.4.13'
 
-gem 'rails', '~> 7.2.4'
+gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
 gem 'sprockets-rails'
 gem 'bootstrap-sass', '>= 3.3.7'
 gem 'jquery-rails', '~> 4.6'
@@ -13,7 +13,7 @@ gem 'sass-rails', '~> 6.0'
 gem 'terser', '~> 1.2'
 gem 'coffee-rails', '~> 5.0'
 gem 'jbuilder', '~> 2.5'
-gem 'mini_magick', '~> 4.8'
+gem 'mini_magick', '~> 5.1'
 # ActiveStorage の variant（サムネイル生成）で本番環境でも使用する
 gem 'image_processing', '~> 1.2'
 
@@ -24,7 +24,7 @@ gem 'bootsnap', '>= 1.24.4', require: false
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
   gem 'byebug', '~> 11.0', platforms: [:mri, :mingw, :x64_mingw]
-  gem 'rspec-rails', '~> 7.1'
+  gem 'rspec-rails', '~> 8.1'
   gem 'simplecov', '>= 0.17.0'
   gem 'capybara', '~>3.39'
   gem 'launchy', '~> 2.4.3'
@@ -60,11 +60,12 @@ end
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 
-gem 'devise', '~> 4.9'
+gem 'devise', '~> 5.0'
+# 3 系は招待データを別テーブルに移すマイグレーションが必要なため、2 系を使う
 gem 'devise_invitable', '~> 2.0.9'
 gem 'devise-i18n', '~> 1.12'
 gem 'devise-i18n-views', '~> 0.3'
-gem 'validates_timeliness', '~> 7.0'
+gem 'validates_timeliness', '~> 8.0'
 gem 'faker', '~> 2.1'      # production環境でも使用する
 gem 'kaminari', '~> 1.2'
 gem 'kaminari-bootstrap', '~> 3.0.1'

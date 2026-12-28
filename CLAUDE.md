@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 7.2 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
+プロジェクト管理ツール（ポートフォリオ用 Rails アプリ）。Ruby 3.4.13 / Rails 8.1 / MySQL 5.7 / Sprockets（bootstrap-sass 3, jquery-rails, CoffeeScript）。本番は Heroku + S3（ActiveStorage）。UI・I18n のデフォルトロケールは `:ja`。
 
 ## 開発環境とコマンド
 
@@ -47,7 +47,6 @@ docker compose run --rm web bundle exec rubocop
 ### その他の慣習
 - flash メッセージやページサイズは `config/initializers/constants.rb` の `Constants` モジュール（I18n キーのプレフィックス、`PER = 5`）を参照する。ユーザー向け文言は `config/locales/myapp.{ja,en}.yml` に追加する。
 - 検索は ransack 4。検索対象を増やす場合は `Ticket.ransackable_attributes` / `ransackable_associations` の許可リストに追加が必要。
-- `config/imagemagick/policy.xml` は GHSA-f3w6-w445-fwh9 の応急対策。Rails 8.1 系の修正版に更新したら initializer とともに削除する。
 - パンくずは gretel（`config/breadcrumbs.rb`）、ページネーションは kaminari。
 
 ## テスト
