@@ -87,4 +87,28 @@ RSpec.describe "Comments", type: :request do
       end
     end
   end
+
+  context "as an invited user who has not accepted the invitation" do
+    before do
+      invited_user = FactoryBot.create(:user)
+      invited_user.confirm
+      FactoryBot.create(:project_member, :not_accepted_invitation,
+                        user: invited_user, project: @project, owner: false)
+      sign_in invited_user
+    end
+
+    it "cannot create a comment" do
+      expect {
+        post project_ticket_comments_path(@project, @ticket), params: { comment: { content: "comment" } }
+      }.to_not change(Comment, :count)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot delete a comment" do
+      expect {
+        delete project_ticket_comment_path(@project, @ticket, @comment)
+      }.to_not change(Comment, :count)
+      expect(response).to redirect_to(root_path)
+    end
+  end
 end

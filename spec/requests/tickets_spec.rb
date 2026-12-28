@@ -192,4 +192,71 @@ RSpec.describe "Tickets", type: :request do
       expect(response).to redirect_to(project_ticket_url(@project, @ticket))
     end
   end
+
+  context "as an invited user who has not accepted the invitation" do
+    before do
+      @invited_user = FactoryBot.create(:user)
+      @invited_user.confirm
+      @project_member = FactoryBot.create(:project_member, :not_accepted_invitation,
+                                          user: @invited_user, project: @project, owner: false)
+      sign_in @invited_user
+    end
+
+    it "cannot see a ticket" do
+      get project_ticket_path(@project, @ticket)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot open the new and edit pages" do
+      get new_project_ticket_path(@project)
+      expect(response).to redirect_to(root_path)
+      get edit_project_ticket_path(@project, @ticket)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot create a ticket" do
+      expect {
+        post project_tickets_path(@project), params: { ticket: { title: "title" } }
+      }.to_not change(Ticket, :count)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot update a ticket" do
+      expect {
+        patch project_ticket_path(@project, @ticket), params: { ticket: { title: "another title" } }
+      }.to_not change { @ticket.reload.title }
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot delete a ticket" do
+      expect {
+        delete project_ticket_path(@project, @ticket)
+      }.to_not change(Ticket, :count)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "cannot delete an attached file" do
+      Rails.root.join('spec/support/test_files/test_01.png').open do |f|
+        @ticket.attached_files.attach(io: f, filename: "test.png", content_type: 'image/png')
+      end
+      expect {
+        delete destroy_attached_file_project_ticket_path(@project, @ticket,
+                                                         attached_file_id: @ticket.attached_files.first.id)
+      }.to_not have_enqueued_job(ActiveStorage::PurgeJob)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "lists an assigned ticket only after accepting the invitation" do
+      @ticket.update!(title: "assigned before accepting", assignee: @invited_user)
+      get tickets_path(@invited_user)
+      expect(response).to have_http_status(200)
+      expect(response.body).to_not include("assigned before accepting")
+
+      @project_member.update!(accepted_project_invitation: true)
+      get tickets_path(@invited_user)
+      expect(response.body).to include("assigned before accepting")
+      get project_ticket_path(@project, @ticket)
+      expect(response).to have_http_status(200)
+    end
+  end
 end

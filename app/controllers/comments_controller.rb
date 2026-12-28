@@ -33,7 +33,7 @@ private
 
   def project_member
     @project = Project.find(params[:project_id])
-    redirect_to(root_url) unless @project&.users.include?(current_user) || current_user.admin?
+    redirect_to(root_url) unless @project.accessible_by?(current_user)
   end
 
   def project_ticket

@@ -35,9 +35,10 @@ docker compose run --rm web bundle exec rubocop
 
 ### 認可
 認可ライブラリは使っておらず、各コントローラの `before_action` で個別にチェックしている（`ApplicationController` で全体に `authenticate_user!`）。
-- プロジェクトメンバーまたは admin のみ: tickets / comments / projects#show など
-- オーナーまたは admin のみ: project_members の new/create/destroy
-- 同じ判定がビュー（`projects/show`, `projects/index`）にも重複して書かれているので、認可条件を変える場合は両方を修正する。
+- 招待を承諾済みのプロジェクトメンバーまたは admin のみ（`Project#accessible_by?`）: tickets / comments / projects#show など
+- オーナーまたは admin のみ（`Project#manageable_by?`）: projects の edit/update/destroy、project_members の new/create/destroy
+- 一覧系は `User#accepted_projects` で絞り込む。`User#projects` / `Project#users` は未承諾の招待も含むので、認可には使わない。
+- `projects/index` のビューにはオーナー判定が別に書かれているので、認可条件を変える場合はそちらも修正する。
 
 ### 招待フローは 2 種類ある
 1. **サービスへのユーザー招待**: devise_invitable（`Users::InvitationsController`, `/users/invitation`）。
