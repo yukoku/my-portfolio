@@ -1,0 +1,12 @@
+<li class='list-group-item' id="ticket-history-<%= history.id %>">
+  <div>
+    <span class='glyphicon glyphicon-user' aria-hidden='true'></span>
+    <%= history.user&.name || I18n.t("ticket.history.deleted_user") %>
+    <span class='text-muted'><%= history.created_at.localtime.to_fs(:db) %></span>
+  </div>
+  <ul>
+    <% history.changes_list.each do |change| %>
+      <li><%= render 'tickets/history_change', change: change %></li>
+    <% end %>
+  </ul>
+</li>

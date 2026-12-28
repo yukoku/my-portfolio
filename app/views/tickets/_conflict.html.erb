@@ -1,0 +1,23 @@
+<div class='alert alert-warning' id='ticket-conflict' role='alert'>
+  <h4><%= I18n.t("ticket.conflict.title") %></h4>
+  <p><%= I18n.t("ticket.conflict.description") %></p>
+  <ul>
+    <% ticket_update.conflicts.each do |conflict| %>
+      <% result = conflict.kept_mine ? "kept_mine" : "merged" %>
+      <li>
+        <span class='label <%= conflict.kept_mine ? "label-danger" : "label-success" %>'><%= I18n.t("ticket.conflict.#{result}") %></span>
+        <strong><%= conflict.change.label %></strong>
+        (<%= conflict.history.user&.name || I18n.t("ticket.history.deleted_user") %>,
+        <%= conflict.history.created_at.localtime.to_fs(:db) %>)
+        <%= I18n.t("ticket.conflict.#{result}_note") %>
+        <div>
+          <%= I18n.t("ticket.conflict.latest") %>:
+          <%= simple_format(h(conflict.latest.presence || I18n.t("ticket.history.empty_value"))) %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <% if ticket_update.files_discarded? %>
+    <p><strong><%= I18n.t("ticket.conflict.files_discarded") %></strong></p>
+  <% end %>
+</div>

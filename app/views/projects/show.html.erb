@@ -40,6 +40,7 @@
         </button>
         <%= link_to t("project.tickets.create"), new_project_ticket_path(@project) %>
         <span class='glyphicon glyphicon-plus'></span>
+        <%= link_to t("board.title"), project_board_path(@project), class: 'btn btn-primary' %>
       </div>
       <br />
       <% provide(:button_text, t("ransack.search")) %>

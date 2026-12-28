@@ -98,6 +98,24 @@ en:
       create: 'create new ticket'
       count: 'number of tickets'
   ticket:
+    history:
+      title: 'History'
+      created: 'created this ticket'
+      empty_value: '(none)'
+      deleted_user: 'deleted user'
+      before: 'Before'
+      after: 'After'
+      show_text: 'show text'
+      show_older: 'show older changes (%{count})'
+    conflict:
+      title: 'Someone else updated this ticket while you were editing'
+      description: 'Your changes are not saved yet. Review them and submit again.'
+      latest: 'latest value'
+      merged: 'merged'
+      merged_note: 'The change is now in the form.'
+      kept_mine: 'needs review'
+      kept_mine_note: 'The form keeps your input. Submitting it overwrites the latest value.'
+      files_discarded: 'The files you selected were not saved. Please select them again.'
     title:
       new: 'New'
       edit: 'Edit'
@@ -169,6 +187,15 @@ en:
         created: 'Option has been added'
         updated: 'Option has been updated'
         deleted: 'Option has been deleted'
+  board:
+    title: 'Kanban board'
+    help: 'Drag a card to another column, or choose a status on the card, to move it.'
+    change_status: 'Status of "%{ticket}"'
+    flash:
+      moved: 'Moved "%{ticket}" to "%{status}".'
+      failed: 'The move could not be saved. Reload the page and try again.'
+      status_not_found: 'That status no longer exists. Reload the page.'
+      forbidden: 'You do not have permission to change this project.'
   comment:
     placeholder: 'write a comment'
     title:

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_073000) do
   create_table "active_storage_attachments", charset: "utf8", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -70,6 +70,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_070000) do
     t.datetime "updated_at", precision: nil, null: false
   end
 
+  create_table "ticket_histories", charset: "utf8", force: :cascade do |t|
+    t.bigint "ticket_id", null: false
+    t.bigint "user_id"
+    t.integer "ticket_version", null: false
+    t.json "details", null: false
+    t.datetime "created_at", null: false
+    t.index ["ticket_id"], name: "index_ticket_histories_on_ticket_id"
+    t.index ["user_id"], name: "index_ticket_histories_on_user_id"
+  end
+
   create_table "ticket_metadata", charset: "utf8", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.string "name", null: false
@@ -110,6 +120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_070000) do
     t.date "due_on"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.integer "lock_version", default: 0, null: false
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
     t.index ["creator_id"], name: "index_tickets_on_creator_id"
     t.index ["project_id"], name: "index_tickets_on_project_id"
@@ -148,6 +159,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_070000) do
   add_foreign_key "comments", "users"
   add_foreign_key "project_members", "projects"
   add_foreign_key "project_members", "users"
+  add_foreign_key "ticket_histories", "tickets"
+  add_foreign_key "ticket_histories", "users"
   add_foreign_key "ticket_metadata", "projects"
   add_foreign_key "ticket_metadata_options", "ticket_metadata", column: "ticket_metadata_id"
   add_foreign_key "ticket_metadata_values", "ticket_metadata", column: "ticket_metadata_id"

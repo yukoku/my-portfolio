@@ -33,7 +33,14 @@ docker compose run --rm web bundle exec rubocop
 - チケットの「種別・ステータス・優先度」はカラムではなく EAV 構造：`TicketMetadata`（プロジェクトごとの項目定義。項目は名前ではなく `kind` = `attribute` / `status` / `priority` で区別する）、`TicketMetadataOption`（選択肢。`position` 順に並び、`closed` のステータスは「完了」扱い）、`TicketMetadataValue`（チケットごとに選んだ選択肢、`accepts_nested_attributes_for`）。デフォルトの項目と選択肢は `Project` の `after_create` で I18n 文字列から生成する。
   - 読み書きは `ticket.status_option` / `ticket.update(status_option: option)`（`priority_option`、`attribute_option` も同様）、完了の判定は `Ticket.closed` / `Ticket.not_closed` / `ticket.closed?` を使う。一覧では `Ticket.with_metadata` で N+1 を防ぐ。
   - ステータスは必須で、作成時に最初の未完了の選択肢が入る。他の項目は未設定があり得る。使用中の選択肢は削除できない。
+- カンバンボード（`BoardsController#show`、`/projects/:project_id/board`）はステータスの選択肢ごとに列を作る。移動の保存は `TicketStatusesController#update`（JSON）。カードの並び（期日、ID 順）はサーバーと `board.js` の両方に書かれているので、変える場合はそろえる。ドラッグには `vendor/assets/javascripts/sortable.js`（SortableJS）を使う。
 - 添付ファイルは `Ticket has_many_attached :attached_files`。モデル側で 1 ファイル 512KB 以下・最大 10 ファイルのバリデーション。未添付 blob の削除は `lib/tasks/scheduler.rake`（Heroku Scheduler 用）。
+
+### 変更履歴と同時編集の防止
+- `Ticket` は `TicketChangeTracking` を include し、更新のたびに変わった項目を `TicketHistory`（`details` は JSON）へ残す。項目名と値は ID ではなく変更時点の表示名で保存する。履歴に残す項目を増やす場合は `field_states` に追加する。
+- 「誰が」は `Current.user`（`ApplicationController` で設定）から取る。
+- `tickets.lock_version` による楽観的ロックを使う。種別などの値や添付ファイルだけの変更でも版が進むので、これらは必ず `ticket.update` / `ticket.save` を通して保存する（`TicketMetadataValue` を直接更新すると、履歴にも競合検知にも載らない）。
+- 編集フォームの更新は `TicketUpdate`（`app/services`）を通す。フォームを開いた後に他の人が更新していたら保存せず、相手の変更を取り込んだフォームを 409 で表示する。
 
 ### 認可
 認可ライブラリは使っておらず、各コントローラの `before_action` で個別にチェックしている（`ApplicationController` で全体に `authenticate_user!`）。
