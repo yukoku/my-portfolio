@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   resources :projects do
     resource :board, only: :show
     resources :members, only: %i[new create edit update destroy], controller: 'project_members'
+    resources :ticket_metadata_options, only: %i[index create update destroy], path: 'ticket_options' do
+      patch 'move', on: :member
+    end
     resources :tickets, except: :index do
       delete 'destroy_attached_file', on: :member
       resource :status, only: :update, controller: 'ticket_statuses'

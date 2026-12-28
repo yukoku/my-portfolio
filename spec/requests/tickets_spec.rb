@@ -219,6 +219,75 @@ RSpec.describe "Tickets", type: :request do
     end
   end
 
+  describe "metadata options" do
+    def option(kind, name)
+      @project.ticket_metadata.find_by!(kind: kind).options.find_by!(name: name)
+    end
+
+    def value_params(option)
+      { ticket_metadata_id: option.ticket_metadata_id, ticket_metadata_option_id: option.id }
+    end
+
+    it "creates and updates a ticket with selected options" do
+      values = [value_params(option("status", "着手中")), value_params(option("priority", "高い"))]
+      post project_tickets_path(@project), params: { ticket: { title: "t", ticket_metadata_values_attributes: values } }
+      ticket = @project.tickets.order(:id).last
+      expect([ticket.status_option.name, ticket.priority_option.name]).to eq(%w[着手中 高い])
+
+      status = ticket.ticket_metadata_values.find_by!(ticket_metadata_id: values.first[:ticket_metadata_id])
+      values = [value_params(option("status", "完了")).merge(id: status.id)]
+      patch project_ticket_path(@project, ticket), params: { ticket: { ticket_metadata_values_attributes: values } }
+      expect(Ticket.find(ticket.id)).to be_closed
+    end
+
+    it "keeps every select in the form after an error" do
+      post project_tickets_path(@project), params: { ticket: { title: "" } }
+      expect(response.body.scan(/<select[^>]*ticket_metadata_option_id/).size).to eq(3)
+    end
+
+    it "updates an overdue ticket" do
+      @ticket.update_columns(due_on: 1.week.ago)
+      patch project_ticket_path(@project, @ticket),
+            params: { ticket: { title: "late", due_on: @ticket.due_on.to_s } }
+      expect(@ticket.reload.title).to eq("late")
+    end
+
+    it "filters the tickets of a project" do
+      @ticket.update!(title: "finished", status_option: option("status", "完了"), priority_option: option("priority", "高い"))
+      FactoryBot.create(:ticket, project: @project, title: "remaining", assignee: @user)
+
+      {
+        { completion: "closed" } => %w[finished],
+        { completion: "not_closed" } => %w[remaining],
+        { with_status_option: option("status", "完了").id, with_priority_option: option("priority", "高い").id } => %w[finished],
+        { with_status_option: option("status", "完了").id, with_priority_option: option("priority", "低い").id } => [],
+        { assignee_id_eq: @user.id, completion: "" } => %w[finished remaining]
+      }.each do |query, titles|
+        get project_path(@project), params: { q: query }
+        shown = %w[finished remaining].select { |title| response.body.include?(">#{title}</a>") }
+        expect(shown).to eq(titles), "#{query}: #{shown}"
+      end
+    end
+
+    it "filters assigned tickets by completion and strikes out closed ones" do
+      @ticket.update!(title: "finished", status_option: option("status", "完了"))
+      get tickets_path(@user), params: { q: { completion: "closed" } }
+      expect(response.body).to match(/ticket-title-closed[^>]*>finished/)
+      get tickets_path(@user), params: { q: { completion: "not_closed" } }
+      expect(response.body).to_not include("finished")
+    end
+
+    # MySQL の id は 1 から始まり、ransack は "1" を true に変換し得るので、id が 1 の選択肢でも確認する
+    it "filters by an option whose id is 1" do
+      TicketMetadataOption.where(id: 1).delete_all
+      done = option("status", "完了")
+      done.update_columns(id: 1)
+      @ticket.update!(title: "finished", status_option: option("status", "完了"))
+      get project_path(@project), params: { q: { with_status_option: "1" } }
+      expect(response.body).to include(">finished</a>")
+    end
+  end
+
   context "as an invited user who has not accepted the invitation" do
     before do
       @invited_user = FactoryBot.create(:user)

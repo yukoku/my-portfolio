@@ -1,0 +1,12 @@
+<div class='ticket-summary'>
+  <% if ticket.status_option %>
+    <span class='label <%= ticket.closed? ? "label-default" : "label-primary" %>'><%= ticket.status_option.name %></span>
+  <% end %>
+  <% if ticket.attribute_option %>
+    <span class='label label-info'><%= ticket.attribute_option.name %></span>
+  <% end %>
+  <% if ticket.priority_option %>
+    <span class='text-muted'><%= t("ticket.item.priority") %>: <%= ticket.priority_option.name %></span>
+  <% end %>
+  <span class='text-muted'><%= t("ticket.item.assignee") %>: <%= ticket.assignee&.name || t("ticket.metadata.unset") %></span>
+</div>

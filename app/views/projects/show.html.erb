@@ -18,7 +18,11 @@
           <strong><%= link_to t("project.crud.edit"), edit_project_path(@project) %></strong>
           <span class='glyphicon glyphicon-pencil' aria-hidden='true'></span>
           <strong><%= link_to t("project.crud.delete"), @project, method: :delete, data: { confirm: t("project.crud.confirm_delete") } %></strong>
-          <span class='glyphicon glyphicon-trash' aria-hidden='true'></span></th>
+          <span class='glyphicon glyphicon-trash' aria-hidden='true'></span>
+          <p>
+            <strong><%= link_to t("ticket_metadata_option.title.index"), project_ticket_metadata_options_path(@project) %></strong>
+            <span class='glyphicon glyphicon-cog' aria-hidden='true'></span>
+          </p>
         </div>
       <% end %>
     </section>
@@ -48,8 +52,9 @@
       <% @tickets.each do |ticket| %>
         <ul class='list-group'>
           <li class='list-group-item'>
-            <%= link_to ticket.title, project_ticket_path(@project, ticket) %>
-            <p><%= simple_format(h(ticket.description.truncate(30))) %></p>
+            <%= link_to ticket.title, project_ticket_path(@project, ticket), class: ticket_title_class(ticket) %>
+            <%= render 'tickets/summary', ticket: ticket %>
+            <p><%= simple_format(h(ticket.description.to_s.truncate(30))) %></p>
           </li>
         </ul>
       <% end %>
