@@ -30,12 +30,16 @@ private
   def validate_file_size
     return unless attached_files.attached?
     attached_files.each do |file|
-      errors.add(:file, I18n.t("errors.messages.file_too_large", file_size: "512Kbyte")) if file.blob.byte_size > 512.kilobytes
+      if file.blob.byte_size > 512.kilobytes
+        errors.add(:file, I18n.t("errors.messages.file_too_large", file_size: "512Kbyte"))
+      end
     end
   end
 
   def validate_file_count
     return unless attached_files.attached?
-    errors.add(:file, I18n.t("errors.messages.file_too_many", file_count: 10)) if attached_files.count > 10
+    if attached_files.count > 10
+      errors.add(:file, I18n.t("errors.messages.file_too_many", file_count: 10))
+    end
   end
 end
