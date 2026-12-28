@@ -54,6 +54,11 @@ class Ticket < ApplicationRecord
     []
   end
 
+  # 操作した本人と、チケットを閲覧できないユーザー（招待未承諾・除外済み）には通知しない
+  def notifiable?(user, actor:)
+    user.present? && user != actor && project.accessible_by?(user)
+  end
+
 private
 
   def metadata_value_for(kind)
