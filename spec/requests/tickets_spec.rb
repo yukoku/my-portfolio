@@ -136,6 +136,34 @@ RSpec.describe "Tickets", type: :request do
         }.to_not change { @ticket }
       end
     end
+    context "when another user has updated the ticket" do
+      before do
+        @other_user = FactoryBot.create(:user)
+        @version = @ticket.lock_version
+        Current.set(user: @other_user) { Ticket.find(@ticket.id).update!(title: "their title") }
+      end
+
+      it "shows the conflict without overwriting, then updates after confirmation" do
+        patch project_ticket_path(@project, @ticket),
+              params: { ticket: { title: "my title", lock_version: @version } }
+        expect(response).to have_http_status(:conflict)
+        expect(response.body).to include(I18n.t("ticket.conflict.title"), @other_user.name, "their title", "my title")
+        expect(@ticket.reload.title).to eq("their title")
+
+        latest_version = Nokogiri::HTML(response.body).at_css("input[name='ticket[lock_version]']")["value"]
+        patch project_ticket_path(@project, @ticket),
+              params: { ticket: { title: "my title", lock_version: latest_version } }
+        expect(response).to redirect_to(project_ticket_path(@project, @ticket))
+        expect(@ticket.reload.title).to eq("my title")
+      end
+    end
+    it "records the signed in user and shows the history" do
+      patch project_ticket_path(@project, @ticket), params: { ticket: { title: "<b>new</b>" } }
+      expect(@ticket.ticket_histories.last.user).to eq(@user)
+      get project_ticket_path(@project, @ticket)
+      history = Nokogiri::HTML(response.body).at_css(".ticket-history li").text
+      expect(history).to include(@user.name, "タイトル", "MyString", "<b>new</b>")
+    end
     context "with attached files" do
       context "512KB size file" do
         it "success to update ticket" do

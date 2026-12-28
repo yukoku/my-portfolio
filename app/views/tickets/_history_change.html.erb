@@ -1,0 +1,21 @@
+<% empty = I18n.t("ticket.history.empty_value") %>
+<strong><%= change.label %></strong>:
+<% if change.field == "description" %>
+  <details>
+    <summary><%= I18n.t("ticket.history.show_text") %></summary>
+    <div class='row'>
+      <div class='col-sm-6'>
+        <em><%= I18n.t("ticket.history.before") %></em>
+        <%= simple_format(h(change.before.presence || empty)) %>
+      </div>
+      <div class='col-sm-6'>
+        <em><%= I18n.t("ticket.history.after") %></em>
+        <%= simple_format(h(change.after.presence || empty)) %>
+      </div>
+    </div>
+  </details>
+<% else %>
+  <%= change.before.presence&.tr("\n", ", ") || empty %>
+  <span class='glyphicon glyphicon-arrow-right' aria-label='→'></span>
+  <%= change.after.presence&.tr("\n", ", ") || empty %>
+<% end %>

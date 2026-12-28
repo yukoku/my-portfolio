@@ -1,5 +1,9 @@
 <%= form_with(model: @ticket, url: yield(:link_to), class: 'form-horizontal', local: true) do |f| %>
   <%= render 'shared/error_messages', object: f.object %>
+  <% if @ticket_update&.conflict? %>
+    <%= render 'tickets/conflict', ticket_update: @ticket_update %>
+  <% end %>
+  <%= f.hidden_field :lock_version if f.object.persisted? %>
 
   <div class='form-group'>
     <%= f.label :title, class: 'col-sm-2 text-right control-label' %>
@@ -21,7 +25,7 @@
       <%= mf.label :value, metadata.name, class: 'col-sm-2 text-right control-label' %>
       <div class='col-sm-10'>
         <%= mf.hidden_field :ticket_metadata_id %>
-        <%= mf.text_field :value, class: 'form-control' %>
+        <%= mf.collection_select :ticket_metadata_option_id, metadata.options, :id, :name, { include_blank: !metadata.status? }, class: 'form-control' %>
       </div>
     </div>
   <% end %>
@@ -29,7 +33,7 @@
   <div class='form-group'>
     <%= f.label :due_on, class: 'col-sm-2 text-right control-label' %>
     <div class='col-sm-10'>
-      <%= f.date_field :due_on, value: (f.object.due_on || Time.now.strftime("%Y-%m-%d")), class: 'form-control' %>
+      <%= f.date_field :due_on, value: (f.object.due_on || (Time.zone.today if f.object.new_record?)), class: 'form-control' %>
     </div>
   </div>
 

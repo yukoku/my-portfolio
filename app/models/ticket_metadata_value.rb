@@ -13,6 +13,15 @@ class TicketMetadataValue < ApplicationRecord
     where(ticket_metadata_option_id: option).select(:ticket_id)
   end
 
+  # 変更履歴に残す表示用の文字列
+  def display_value
+    ticket_metadata_option&.name
+  end
+
+  def display_value_in_database
+    TicketMetadataOption.find_by(id: ticket_metadata_option_id_in_database)&.name
+  end
+
 private
 
   def metadata_belongs_to_project

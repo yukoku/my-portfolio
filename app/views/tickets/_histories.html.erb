@@ -1,0 +1,23 @@
+<% histories = ticket.ticket_histories.newest_first.includes(:user).to_a %>
+<% recent = histories.first(Constants::RECENT_HISTORIES) %>
+<% older = histories.drop(Constants::RECENT_HISTORIES) %>
+<section class="ticket-history">
+  <h2><%= I18n.t("ticket.history.title") %></h2>
+  <ul class='list-group'>
+    <%= render partial: 'tickets/history', collection: recent %>
+  </ul>
+  <% if older.any? %>
+    <details>
+      <summary><%= I18n.t("ticket.history.show_older", count: older.size) %></summary>
+      <ul class='list-group'>
+        <%= render partial: 'tickets/history', collection: older %>
+      </ul>
+    </details>
+  <% end %>
+  <p>
+    <span class='glyphicon glyphicon-user' aria-hidden='true'></span>
+    <%= ticket.creator&.name || I18n.t("ticket.history.deleted_user") %>
+    <span class='text-muted'><%= ticket.created_at.localtime.to_fs(:db) %></span>
+    <%= I18n.t("ticket.history.created") %>
+  </p>
+</section>

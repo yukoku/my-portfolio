@@ -11,7 +11,7 @@
             <% @metadata.each do |meta| %>
               <tr>
                 <th><%= meta.name %></th>
-                <th><%= (@metadata_values || {})[meta.id]&.value %></th>
+                <th><%= (@metadata_values || {})[meta.id]&.ticket_metadata_option&.name %></th>
               </tr>
             <% end %>
             <tr>
@@ -68,6 +68,8 @@
 
       </div>
     </section>
+
+    <%= render 'tickets/histories', ticket: @ticket %>
 
     <section class="ticket-comment">
       <h2><%= I18n.t("comment.title.index") %></h2>
