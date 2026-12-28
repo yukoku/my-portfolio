@@ -1,26 +1,22 @@
-FROM ruby:3.4.13-slim
+FROM node:24-slim AS node
+
+# slim ではない ruby イメージには、gem のビルドに必要なもの（gcc, make, libpq-dev など）と
+# git, curl, imagemagick が入っている。apt のダウンロードは回線によって非常に遅いため使わない
+FROM ruby:3.4.13
 ENV LANG C.UTF-8
 
-# 基本ツール + pg ビルド用ライブラリ
-RUN apt-get update -qq \
- && apt-get install -y --no-install-recommends \
-    curl \
-    git \
-    libpq-dev \
-    xz-utils \
-    build-essential \
-    imagemagick \
- && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
- && apt-get install -y --no-install-recommends \
-    nodejs \
- && rm -rf /var/lib/apt/lists/*
+# アセットのコンパイル (ExecJS) に使う Node.js。npm は使わないので本体だけをコピーする
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
 
 RUN gem install bundler -v 2.6.9
 
 WORKDIR /tmp
 ADD Gemfile Gemfile
 ADD Gemfile.lock Gemfile.lock
-RUN bundle install
+# sassc など C/C++ のコンパイルが時間の大半を占めるため、make を並列にする。
+# ダウンロードした gem は BuildKit のキャッシュに残し、Gemfile を変えたときに再利用する
+RUN --mount=type=cache,target=/usr/local/bundle/cache \
+    MAKEFLAGS=-j4 bundle install
 
 ENV APP_HOME /myapp
 RUN mkdir -p $APP_HOME

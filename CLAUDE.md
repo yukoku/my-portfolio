@@ -20,6 +20,7 @@ docker compose run --rm web bundle exec rubocop
 ```
 
 - seed で `admin@example.com / adminadmin`（admin）と `test_user@example.com / password` が作成される。
+- gem はイメージに入っている（ボリュームは使わない）。`Gemfile` / `Gemfile.lock` が変わったら `docker compose build` をやり直す。
 - 開発環境のメールは letter_opener_web（`/letter_opener`）で確認する。
 - CI（`.github/workflows/ci.yml`）は docker-compose と同じサービス名（`db`, `chrome`）でコンテナを立てて `bundle exec rspec` を実行する。DB は `db:schema:load` で作成するので、マイグレーション追加時は `db/schema.rb` もコミットすること。
 - RuboCop は `.rubocop_todo.yml` を継承しており、`config/`・`db/migrate/` などは対象外。
