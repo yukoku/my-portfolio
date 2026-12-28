@@ -39,9 +39,9 @@ RSpec.feature "SignUp", type: :system do
     click_button I18n.t("users.sessions.new.sign_in")
     expect(page).to have_content I18n.t("users.sessions.signed_in")
 
-    within ".jumbotron" do
-      click_link I18n.t("users.sessions.new.sign_out")
-    end
+    expect(page).to have_current_path(dashboard_path)
+
+    click_link I18n.t("users.sessions.new.sign_out")
     expect(page).to have_content I18n.t("users.sessions.signed_out")
   end
 

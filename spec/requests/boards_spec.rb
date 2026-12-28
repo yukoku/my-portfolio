@@ -62,6 +62,37 @@ RSpec.describe "Boards", type: :request do
       expect(current_status(ticket)).to eq(done)
     end
 
+    it "records the move in the ticket history" do
+      sign_in user
+      from = current_status(ticket).name
+      expect { move(ticket, done.id) }.to change { ticket.ticket_histories.count }.by(1)
+      history = ticket.ticket_histories.order(:id).last
+      expect(history.user).to eq(user)
+      expect(history.changes_list.map { |change| [change.before, change.after] }).to eq([[from, done.name]])
+    end
+
+    it "keeps a change that was saved at the same time" do
+      raced = false
+      allow_any_instance_of(Ticket).to receive(:update).and_wrap_original do |original, *args|
+        ticket.class.where(id: ticket.id).update_all("title = 'changed', lock_version = lock_version + 1") unless raced
+        raced = true
+        original.call(*args)
+      end
+      sign_in user
+      move(ticket, done.id)
+      expect(response).to have_http_status(:ok)
+      expect(current_status(ticket)).to eq(done)
+      expect(ticket.reload.title).to eq("changed")
+    end
+
+    it "responds with an error when the conflict continues" do
+      allow_any_instance_of(Ticket).to receive(:update).and_raise(ActiveRecord::StaleObjectError)
+      sign_in user
+      move(ticket, done.id)
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body["error"]).to eq(I18n.t("board.flash.failed"))
+    end
+
     it "is allowed for members who are not the owner" do
       FactoryBot.create(:project_member, user: other_user, project: project, owner: false)
       sign_in other_user

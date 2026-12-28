@@ -1,5 +1,6 @@
 <ul class="nav nav-tabs">
-  <% [{ path: new_project_path, label: t("project.header.new_project") },
+  <% [{ path: dashboard_path, label: t("dashboard.title") },
+      { path: new_project_path, label: t("project.header.new_project") },
       { path: projects_path, label: t("project.header.top") },
       { path: tickets_path(current_user.id), label: t("ticket.header.top") },
       { path: users_path, label: t("user.header.top") },

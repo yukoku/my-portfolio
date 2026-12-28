@@ -24,6 +24,30 @@ en:
       flash:
         deleted: 'User has been deleted'
         forbidden_change_profile_for_test_user: "You can't change profile for test user"
+  dashboard:
+    title: 'Dashboard'
+    more: '%{count} more'
+    overdue:
+      heading: 'My overdue tickets'
+      empty: 'No overdue tickets'
+    due_soon:
+      heading: 'My tickets due within %{days} days'
+      empty: 'No tickets due soon'
+    due:
+      today: 'due today'
+      overdue:
+        one: '%{count} day overdue'
+        other: '%{count} days overdue'
+      remaining:
+        one: '%{count} day left'
+        other: '%{count} days left'
+    progress:
+      heading: 'Progress of my projects'
+      empty: 'You have not joined any projects.'
+      no_tickets: 'No tickets yet'
+      bar_label: 'Progress of %{project}'
+      finished: '%{finished} of %{total} done'
+      overdue: '%{count} overdue'
   project:
     title:
       new: 'new project'

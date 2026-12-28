@@ -1,0 +1,29 @@
+<li class='list-group-item' id='project-progress-<%= progress.project.id %>'>
+  <div class='dashboard-project-heading'>
+    <strong><%= link_to progress.project.name, project_path(progress.project) %></strong>
+    <span class='small text-muted'>
+      <% if progress.project.due_on %>
+        <%= t("activerecord.attributes.project.due_on") %>: <%= progress.project.due_on %>
+      <% end %>
+    </span>
+  </div>
+  <% if progress.total.zero? %>
+    <div class='text-muted'><%= t("dashboard.progress.no_tickets") %></div>
+  <% else %>
+    <div class='progress dashboard-progress'>
+      <div class='progress-bar' role='progressbar' style='width: <%= progress.percentage %>%'
+           aria-label='<%= t("dashboard.progress.bar_label", project: progress.project.name) %>'
+           aria-valuenow='<%= progress.percentage %>' aria-valuemin='0' aria-valuemax='100'></div>
+    </div>
+    <div class='small'>
+      <strong><%= progress.percentage %>%</strong>
+      <%= t("dashboard.progress.finished", finished: progress.finished, total: progress.total) %>
+      <% if progress.overdue.positive? %>
+        <span class='text-danger'>
+          <span class='glyphicon glyphicon-exclamation-sign' aria-hidden='true'></span>
+          <%= t("dashboard.progress.overdue", count: progress.overdue) %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</li>
