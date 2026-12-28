@@ -123,6 +123,29 @@ ja:
       normal: '普通'
       low: '低い'
       very_low: 'とても低い'
+    metadata:
+      unset: '未設定'
+    completion:
+      label: '完了・未完了'
+      closed: '完了'
+      not_closed: '未完了'
+  ticket_metadata_option:
+    title:
+      index: 'チケットの選択肢を編集する'
+    description: 'チケットに設定できる選択肢です。並び順はチケットのフォームや検索にも反映されます。'
+    closed: '完了扱い'
+    new_name: '新しい選択肢'
+    crud:
+      create: '追加'
+      update: '更新'
+      up: '上へ'
+      down: '下へ'
+      delete: '削除'
+      confirm_delete: '本当に削除しますか?'
+      flash:
+        created: '選択肢を追加しました。'
+        updated: '選択肢を更新しました。'
+        deleted: '選択肢を削除しました。'
   comment:
     placeholder: 'コメントを書く'
     title:

@@ -54,6 +54,65 @@ RSpec.describe Ticket, type: :model do
     expect(ticket.errors[:due_on]).to include(I18n.t("errors.messages.on_or_after", restriction: Time.zone.today))
   end
 
+  it "can be updated after its due date unless due_on is changed to another past date" do
+    ticket = FactoryBot.create(:ticket, project: project)
+    ticket.update_columns(due_on: 3.days.ago)
+    ticket = Ticket.find(ticket.id)
+    expect(ticket.update(title: "updated", due_on: ticket.due_on.to_s)).to eq(true)
+    expect(ticket.update(due_on: 2.days.ago)).to eq(false)
+  end
+
+  describe "metadata options" do
+    let(:ticket) { FactoryBot.create(:ticket, project: project) }
+    let(:done) { option("status", "完了") }
+
+    def option(kind, name)
+      project.ticket_metadata.find_by!(kind: kind).options.find_by!(name: name)
+    end
+
+    it "sets the first status by default and leaves the others unset" do
+      expect(ticket.status_option.name).to eq("未着手")
+      expect(ticket.priority_option).to be_nil
+      expect(ticket.attribute_option).to be_nil
+    end
+
+    it "changes options through the writers" do
+      ticket.update!(status_option: done, priority_option: option("priority", "高い"))
+      reloaded = Ticket.find(ticket.id)
+      expect(reloaded.status_option).to eq(done)
+      expect(reloaded.priority_option.name).to eq("高い")
+      expect(reloaded).to be_closed
+    end
+
+    it "accepts options when created through a project" do
+      created = project.tickets.create!(title: "t", status_option: done)
+      expect(Ticket.find(created.id).status_option).to eq(done)
+    end
+
+    it "separates closed tickets from the others" do
+      closed = FactoryBot.create(:ticket, project: project)
+      closed.update!(status_option: done)
+      expect(project.tickets.closed).to eq([closed])
+      expect(project.tickets.not_closed).to eq([ticket])
+      expect(project.tickets.with_metadata_option(done.id)).to eq([closed])
+    end
+
+    it "requires status" do
+      expect(ticket.update(status_option: nil)).to eq(false)
+    end
+
+    it "rejects options of another metadata, another project, or that do not exist" do
+      other = FactoryBot.create(:project).ticket_metadata.find_by!(kind: "status")
+      value = ticket.ticket_metadata_values.first
+      [option("priority", "高い").id, other.options.first.id, 0].each do |id|
+        attributes = { id: value.id, ticket_metadata_option_id: id }
+        expect(Ticket.find(ticket.id).update(ticket_metadata_values_attributes: [attributes])).to eq(false)
+      end
+      attributes = { ticket_metadata_id: other.id, ticket_metadata_option_id: other.options.first.id }
+      expect(Ticket.find(ticket.id).update(ticket_metadata_values_attributes: [attributes])).to eq(false)
+    end
+  end
+
   describe "with attached files" do
     before do
       @ticket = FactoryBot.create(:ticket, project_id: project.id)

@@ -11,8 +11,9 @@ This is my portfolio site. This app is project management tool.
 - プロジェクト作成機能
   - チケット作成機能
     - コメント機能
+    - 種別・ステータス・優先度の選択 (選択肢はプロジェクトごとに編集可能)
 - ページネーション機能 (kaminari)
-- チケット検索機能 (ransack)
+- チケット検索・絞り込み機能 (ransack)
 - 画像投稿機能 (AWS-S3, ActiveStorage)
 - パンくずリスト (gretel)
 - I18nによる日本語化

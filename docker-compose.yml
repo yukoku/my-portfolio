@@ -8,7 +8,8 @@ services:
     command: bundle exec rails s -p 3000 -b '0.0.0.0'
     volumes:
       - .:/myapp
-      - bundle:/usr/local/bundle
+      # gem は Ruby の版ごとにビルドが必要なため、版を名前に含める
+      - bundle_ruby34:/usr/local/bundle
     environment:
       ADMIN_PASSWORD: $ADMIN_PASSWORD
     depends_on:
@@ -32,5 +33,5 @@ services:
       # 18 以降のイメージは /var/lib/postgresql/data ではなくこのパスにマウントする
       - postgres_data:/var/lib/postgresql
 volumes:
-  bundle:
+  bundle_ruby34:
   postgres_data:

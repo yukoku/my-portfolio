@@ -19,8 +19,9 @@ class ProjectsController < ApplicationController
 
   def show
     @can_manage_project = @project.manageable_by?(current_user)
-    @search = @project.tickets.order_by_due_on.ransack(params[:q])
+    @search = @project.tickets.with_metadata.includes(:assignee).order_by_due_on.ransack(params[:q])
     @tickets = @search.result.page(params[:page]).per(Constants::PER)
+    @filter_metadata = @project.ticket_metadata.where.not(kind: nil).includes(:options).order(:id)
   end
 
   def new

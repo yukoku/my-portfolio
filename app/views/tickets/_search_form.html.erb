@@ -41,6 +41,28 @@
       </div>
 
       <div class='row'>
+        <div class='col-sm-6 form-group'>
+          <%= f.label :completion, t("ticket.completion.label") %>
+          <%= f.select :completion, %w[not_closed closed].map { |state| [t("ticket.completion.#{state}"), state] },
+                       { include_blank: t("ransack.all") }, class: 'form-control' %>
+        </div>
+        <% if @project %>
+          <div class='col-sm-6 form-group'>
+            <%= f.label :assignee_id_eq, t("ticket.item.assignee") %>
+            <%= f.collection_select :assignee_id_eq, @project.users, :id, :name,
+                                    { include_blank: t("ransack.all") }, class: 'form-control' %>
+          </div>
+        <% end %>
+        <% (@filter_metadata || []).each do |metadata| %>
+          <div class='col-sm-6 form-group'>
+            <%= f.label "with_#{metadata.kind}_option", metadata.name %>
+            <%= f.collection_select "with_#{metadata.kind}_option", metadata.options, :id, :name,
+                                    { include_blank: t("ransack.all") }, class: 'form-control' %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class='row'>
         <div class='col-sm-offset-4 col-sm-3'>
           <%= f.submit yield(:button_text), class: "btn btn-primary" %>
         </div>
