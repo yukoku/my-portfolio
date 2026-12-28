@@ -1,5 +1,6 @@
 class Ticket < ApplicationRecord
   include TicketChangeTracking
+  include TicketEmbeddable
 
   belongs_to :project
   belongs_to :assignee, class_name: "User", optional: true

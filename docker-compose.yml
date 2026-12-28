@@ -24,7 +24,7 @@ services:
     ports:
       - 4444:4444
   db:
-    image: postgres:18
+    image: pgvector/pgvector:pg18-trixie
     environment:
       POSTGRES_PASSWORD: password
     ports:

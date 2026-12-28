@@ -71,3 +71,7 @@ gem 'kaminari', '~> 1.2'
 gem 'kaminari-bootstrap', '~> 3.0.1'
 gem 'gretel', '~> 5.1'
 gem 'ransack', '~> 4.1'
+# pgvector（PostgreSQL のベクトル検索の拡張）を Active Record から使う
+gem 'neighbor', '~> 1.2'
+# 文章をベクトルに変えるモデルを、外部の API を使わずにアプリの中で動かす
+gem 'informers', '~> 1.3'
