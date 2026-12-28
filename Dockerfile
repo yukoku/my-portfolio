@@ -1,12 +1,12 @@
 FROM ruby:3.4.13-slim
 ENV LANG C.UTF-8
 
-# 基本ツール + mysql2 ビルド用ライブラリ
+# 基本ツール + pg ビルド用ライブラリ
 RUN apt-get update -qq \
  && apt-get install -y --no-install-recommends \
     curl \
     git \
-    default-libmysqlclient-dev \
+    libpq-dev \
     xz-utils \
     build-essential \
     imagemagick \

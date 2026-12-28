@@ -10,7 +10,6 @@ services:
       - .:/myapp
       - bundle:/usr/local/bundle
     environment:
-      MY_SQL_DB_PASS: $MY_SQL_DB_PASS
       ADMIN_PASSWORD: $ADMIN_PASSWORD
     depends_on:
       - db
@@ -24,14 +23,14 @@ services:
     ports:
       - 4444:4444
   db:
-    image: mysql:5.7
+    image: postgres:18
     environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      POSTGRES_PASSWORD: password
     ports:
-      - '3307:3306'
+      - '5433:5432'
     volumes:
-      - mysql_data:/var/lib/mysql
+      # 18 以降のイメージは /var/lib/postgresql/data ではなくこのパスにマウントする
+      - postgres_data:/var/lib/postgresql
 volumes:
   bundle:
-  mysql_data:
+  postgres_data:

@@ -16,11 +16,11 @@ jobs:
 
     services:
       db:
-        image: mysql:5.7
+        image: postgres:18
         env:
-          MYSQL_ROOT_PASSWORD: password
+          POSTGRES_PASSWORD: password
         options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10

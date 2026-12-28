@@ -5,7 +5,7 @@ class TicketsController < ApplicationController
   def new
     @project = Project.find(params[:project_id])
     @ticket = Ticket.new
-    @metadata = TicketMetadata.where(project_id: params[:project_id])
+    @metadata = TicketMetadata.where(project_id: params[:project_id]).order(:id)
     @metadata.each do |m|
       @ticket.ticket_metadata_values.build(ticket_metadata_id: m.id)
     end
@@ -14,7 +14,7 @@ class TicketsController < ApplicationController
   def edit
     @project = Project.find(params[:project_id])
     @ticket = Ticket.includes(:ticket_metadata_values).find(params[:id])
-    @metadata = TicketMetadata.where(project_id: params[:project_id])
+    @metadata = TicketMetadata.where(project_id: params[:project_id]).order(:id)
     existing_metadata_ids = @ticket.ticket_metadata_values.pluck(:ticket_metadata_id)
     @metadata.where.not(id: existing_metadata_ids).each do |m|
       @ticket.ticket_metadata_values.build(ticket_metadata_id: m.id)
@@ -27,7 +27,7 @@ class TicketsController < ApplicationController
            else
              current_user.assigned_tickets.where(project: current_user.accepted_projects)
            end
-    @search = base.includes(:project).order(:due_on).ransack(params[:q])
+    @search = base.includes(:project).order_by_due_on.ransack(params[:q])
     @tickets = @search.result.page(params[:page]).per(Constants::PER)
   end
 
@@ -47,7 +47,7 @@ class TicketsController < ApplicationController
 
   def show
     @comment = Comment.new
-    @metadata = TicketMetadata.where(project_id: params[:project_id])
+    @metadata = TicketMetadata.where(project_id: params[:project_id]).order(:id)
     @metadata_values = TicketMetadataValue.where(ticket_id: @ticket.id).index_by do |mv|
       mv.ticket_metadata_id
     end
@@ -61,7 +61,7 @@ class TicketsController < ApplicationController
       flash[:success] = I18n.t("#{Constants::TICKET_CRUD_FLASH}.updated")
       redirect_to project_ticket_url(@project, @ticket)
     else
-      @metadata = TicketMetadata.where(project_id: params[:project_id])
+      @metadata = TicketMetadata.where(project_id: params[:project_id]).order(:id)
       render 'edit'
     end
   end

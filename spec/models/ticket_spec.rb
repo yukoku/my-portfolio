@@ -94,4 +94,30 @@ RSpec.describe Ticket, type: :model do
       end
     end
   end
+
+  describe ".order_by_due_on" do
+    it "puts tickets without due_on first and sorts the same due_on by id" do
+      later = FactoryBot.create(:ticket, project: project, due_on: 3.days.after)
+      first_same = FactoryBot.create(:ticket, project: project, due_on: 2.days.after)
+      second_same = FactoryBot.create(:ticket, project: project, due_on: 2.days.after)
+      no_due_on = FactoryBot.create(:ticket, project: project, due_on: nil)
+      first_same.update!(description: "updated")
+
+      expect(project.tickets.order_by_due_on).to eq [no_due_on, first_same, second_same, later]
+    end
+  end
+
+  it "keeps the order of comments after one is updated" do
+    ticket = FactoryBot.create(:ticket, project: project)
+    comments = Array.new(3) { FactoryBot.create(:comment, ticket: ticket, user: ticket.creator) }
+    comments.first.update!(content: "updated")
+
+    expect(ticket.reload.comments).to eq comments
+  end
+
+  it "searches title and description case-insensitively" do
+    ticket = FactoryBot.create(:ticket, project: project, title: "Deploy App")
+
+    expect(described_class.ransack(title_or_description_cont: "deploy").result).to eq [ticket]
+  end
 end

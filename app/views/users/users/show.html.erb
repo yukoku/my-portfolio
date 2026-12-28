@@ -12,7 +12,7 @@
   <div class='col-sm-6'>
     <section>
       <h2><%= t("project.title.index") %></h2>
-      <% @user.projects.each do |project| %>
+      <% @user.projects.order(:id).each do |project| %>
         <ul class='list-group'>
         <% if project.accessible_by?(current_user) %>
           <li class='list-group-item'><%= link_to project.name, project_path(project) %></li>
