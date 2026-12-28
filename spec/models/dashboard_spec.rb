@@ -12,14 +12,9 @@ RSpec.describe Dashboard, type: :model do
   # 過去の期日は検証で弾かれるため、検証を通さずに保存する
   def create_ticket(due_on:, project: self.project, assignee: user, finished: false)
     ticket = FactoryBot.build(:ticket, project: project, assignee: assignee, creator: user, due_on: due_on)
+    ticket.status_option = project.ticket_metadata.find_by!(kind: "status").options.find_by!(closed: true) if finished
     ticket.save!(validate: false)
-    finish(ticket) if finished
     ticket
-  end
-
-  def finish(ticket)
-    metadata = ticket.project.ticket_metadata.find_by!(name: I18n.t("activerecord.attributes.ticket.status"))
-    ticket.ticket_metadata_values.create!(ticket_metadata: metadata, value: "完了")
   end
 
   describe "期限切れと期限間近" do

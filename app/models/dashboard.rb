@@ -29,13 +29,13 @@ class Dashboard
     @project_progresses ||= begin
       tickets = Ticket.where(project_id: projects.map(&:id))
       totals = tickets.group(:project_id).count
-      unfinished = tickets.unfinished.group(:project_id).count
-      overdue = tickets.unfinished.where(due_on: ...@today).group(:project_id).count
+      finished = tickets.closed.group(:project_id).count
+      overdue = tickets.not_closed.where(due_on: ...@today).group(:project_id).count
 
       projects.map do |project|
         total = totals.fetch(project.id, 0)
         ProjectProgress.new(project: project, total: total,
-                            finished: total - unfinished.fetch(project.id, 0),
+                            finished: finished.fetch(project.id, 0),
                             overdue: overdue.fetch(project.id, 0))
       end
     end
@@ -48,7 +48,7 @@ class Dashboard
   def my_unfinished_tickets
     tickets = @user.assigned_tickets
     tickets = tickets.where(project_id: @user.accepted_projects.select(:id)) unless @user.admin?
-    tickets.unfinished.includes(:project).order(:due_on, :id)
+    tickets.not_closed.includes(:project).order(:due_on, :id)
   end
 
   # 期日のないプロジェクトは最後に並べる
