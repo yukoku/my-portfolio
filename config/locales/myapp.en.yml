@@ -74,6 +74,24 @@ en:
       create: 'create new ticket'
       count: 'number of tickets'
   ticket:
+    history:
+      title: 'History'
+      created: 'created this ticket'
+      empty_value: '(none)'
+      deleted_user: 'deleted user'
+      before: 'Before'
+      after: 'After'
+      show_text: 'show text'
+      show_older: 'show older changes (%{count})'
+    conflict:
+      title: 'Someone else updated this ticket while you were editing'
+      description: 'Your changes are not saved yet. Review them and submit again.'
+      latest: 'latest value'
+      merged: 'merged'
+      merged_note: 'The change is now in the form.'
+      kept_mine: 'needs review'
+      kept_mine_note: 'The form keeps your input. Submitting it overwrites the latest value.'
+      files_discarded: 'The files you selected were not saved. Please select them again.'
     title:
       new: 'New'
       edit: 'Edit'

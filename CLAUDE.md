@@ -35,6 +35,12 @@ docker compose run --rm web bundle exec rubocop
   - ステータスは必須で、作成時に最初の未完了の選択肢が入る。他の項目は未設定があり得る。使用中の選択肢は削除できない。
 - 添付ファイルは `Ticket has_many_attached :attached_files`。モデル側で 1 ファイル 512KB 以下・最大 10 ファイルのバリデーション。未添付 blob の削除は `lib/tasks/scheduler.rake`（Heroku Scheduler 用）。
 
+### 変更履歴と同時編集の防止
+- `Ticket` は `TicketChangeTracking` を include し、更新のたびに変わった項目を `TicketHistory`（`details` は JSON）へ残す。項目名と値は ID ではなく変更時点の表示名で保存する。履歴に残す項目を増やす場合は `field_states` に追加する。
+- 「誰が」は `Current.user`（`ApplicationController` で設定）から取る。
+- `tickets.lock_version` による楽観的ロックを使う。種別などの値や添付ファイルだけの変更でも版が進むので、これらは必ず `ticket.update` / `ticket.save` を通して保存する（`TicketMetadataValue` を直接更新すると、履歴にも競合検知にも載らない）。
+- 編集フォームの更新は `TicketUpdate`（`app/services`）を通す。フォームを開いた後に他の人が更新していたら保存せず、相手の変更を取り込んだフォームを 409 で表示する。
+
 ### 認可
 認可ライブラリは使っておらず、各コントローラの `before_action` で個別にチェックしている（`ApplicationController` で全体に `authenticate_user!`）。
 - 招待を承諾済みのプロジェクトメンバーまたは admin のみ（`Project#accessible_by?`）: tickets / comments / projects#show など
