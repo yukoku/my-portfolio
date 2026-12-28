@@ -1,0 +1,17 @@
+# イメージに不要なもの。開発時は docker-compose.yml でソースをマウントするため、コンテナからは見える
+.git
+/.bundle
+/vendor/bundle
+/node_modules
+/log/*
+/tmp/*
+/storage/*
+/coverage
+/public/assets
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+
+# 秘密情報をイメージに含めない
+/.env
+/config/master.key
