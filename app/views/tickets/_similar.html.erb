@@ -1,0 +1,14 @@
+<% if tickets.any? %>
+  <section class="similar-tickets">
+    <h2><%= t("ticket.similar.title") %></h2>
+    <p class='text-muted'><%= t("ticket.similar.description") %></p>
+    <ul class='list-group'>
+      <% tickets.each do |ticket| %>
+        <li class='list-group-item'>
+          <%= link_to ticket.title, project_ticket_path(ticket.project_id, ticket), class: ticket_title_class(ticket) %>
+          <%= render 'tickets/summary', ticket: ticket %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

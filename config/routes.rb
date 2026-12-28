@@ -7,6 +7,7 @@ Rails.application.routes.draw do
 
   get '/about', to: 'static_pages#about'
   resource :dashboard, only: :show
+  resource :ticket_search, only: :show
   resources :users, only: %i[index show destroy], controller: 'users/users'
   resources :projects do
     resource :board, only: :show

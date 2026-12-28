@@ -6,6 +6,10 @@ crumb :dashboard do
   link "Dashboard", dashboard_path
 end
 
+crumb :ticket_search do
+  link "Search", ticket_search_path
+end
+
 crumb :users do
   link "Users", users_path
 end

@@ -60,6 +60,13 @@ docker compose run --rm web bundle exec rubocop
 ### チケットの通知メール
 `TicketMailer` を `TicketsController` / `CommentsController` から `deliver_later` で送信する。担当者の変更時は新しい担当者へ、コメント時は担当者と作成者へ送る。送信先は `Ticket#notifiable?` で絞り、操作した本人とチケットを閲覧できないユーザーには送らない。
 
+### 意味の検索（pgvector）
+- `TextEmbedder`（`app/services`）が文章を 384 次元のベクトルに変える。外部 API は使わず、informers（ONNX Runtime）でモデルをアプリの中で動かす。モデルは初回に Hugging Face から `tmp/models` へダウンロードする。
+- チケットのタイトルか説明が変わると、`TicketEmbeddingJob` が `ticket_embeddings` を作り直す（`TicketEmbeddable`）。`tickets` の行は更新しないので、`lock_version` と変更履歴には影響しない。ベクトルがない・古いチケットは `rails tickets:embed` でまとめて作る。モデルを変えたときもこれを実行する。
+- 検索は `TicketEmbedding.nearest_tickets` に集約し、`among` に閲覧できるチケットだけを渡す。`TicketSearch`（`/ticket_search`）は `User#accessible_tickets`、`Ticket#similar_tickets` は同じプロジェクトが対象。距離のしきい値はモデルごとに違うので、モデルを変えたら見直す。
+- テストでは `FakeTextEmbedder`（`spec/support`）に差し替わり、モデルはダウンロードしない。
+- DB のイメージは pgvector 入りの `pgvector/pgvector:pg18-trixie`（docker-compose と CI）。
+
 ### その他の慣習
 - PostgreSQL は `ORDER BY` がないと更新した行の順番が変わるため、一覧には必ず並び順を指定する。期限順は `order_by_due_on`（期限なしが先頭、同日は id 順）を使う。
 - flash メッセージやページサイズは `config/initializers/constants.rb` の `Constants` モジュール（I18n キーのプレフィックス、`PER = 5`）を参照する。ユーザー向け文言は `config/locales/myapp.{ja,en}.yml` に追加する。

@@ -1,0 +1,42 @@
+<% breadcrumb :ticket_search %>
+<% provide(:title, t("ticket_search.title")) %>
+<h2><%= t("ticket_search.title") %></h2>
+<p class='text-muted'><%= t("ticket_search.description") %></p>
+
+<%= form_with(url: ticket_search_path, method: :get, local: true, class: 'ticket-search-form') do |f| %>
+  <div class='form-group'>
+    <%= f.label :project_id, t("ticket_search.project") %>
+    <%= f.collection_select :project_id, @ticket_search.projects, :id, :name,
+                            { include_blank: t("ticket_search.all_projects"), selected: @ticket_search.project&.id },
+                            class: 'form-control' %>
+  </div>
+  <div class='input-group'>
+    <%= f.search_field :q, value: @ticket_search.query, maxlength: TicketSearch::MAX_QUERY_LENGTH,
+                           placeholder: t("ticket_search.placeholder"), 'aria-label': t("ticket_search.title"),
+                           class: 'form-control' %>
+    <span class='input-group-btn'>
+      <%= f.button t("ticket_search.submit"), type: 'submit', name: nil, class: 'btn btn-primary' %>
+    </span>
+  </div>
+<% end %>
+
+<% if @ticket_search.query.present? && response.successful? %>
+  <section id='ticket-search-results'>
+    <% if @ticket_search.tickets.empty? %>
+      <p><%= t("ticket_search.empty") %></p>
+    <% else %>
+      <ul class='list-group'>
+        <% @ticket_search.tickets.each do |ticket| %>
+          <li class='list-group-item'>
+            <span class='label label-info'>
+              <%= link_to ticket.project.name, project_path(ticket.project_id), class: 'text-muted project-label-text' %>
+            </span>
+            <strong><%= link_to ticket.title, project_ticket_path(ticket.project_id, ticket), class: ticket_title_class(ticket) %></strong>
+            <%= render 'tickets/summary', ticket: ticket %>
+            <p><%= ticket.description.to_s.truncate(100) %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+<% end %>

@@ -96,6 +96,11 @@ RSpec.configure do |config|
     ActiveRecord::Base.uncached { example.run }
   end
 
+  # テストではモデルをダウンロードせず、決まった言葉だけを見分ける偽物を使う
+  config.before(:each) do
+    TextEmbedder.instance = FakeTextEmbedder.new
+  end
+
   config.before(:suite) do
     DatabaseRewinder.clean_all
   end

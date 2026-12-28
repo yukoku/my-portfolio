@@ -14,6 +14,7 @@ This is my portfolio site. This app is project management tool.
     - 種別・ステータス・優先度の選択 (選択肢はプロジェクトごとに編集可能)
 - ページネーション機能 (kaminari)
 - チケット検索・絞り込み機能 (ransack)
+- 意味が近いチケットの検索・表示 (pgvector, neighbor, informers)
 - 画像投稿機能 (AWS-S3, ActiveStorage)
 - パンくずリスト (gretel)
 - I18nによる日本語化
@@ -21,7 +22,7 @@ This is my portfolio site. This app is project management tool.
 使用している技術一覧
 - Ruby on Rails
 - rspec
-- PostgreSQL
+- PostgreSQL (pgvector)
 - heroku
 - S3(AWS)
 - bootstrap3

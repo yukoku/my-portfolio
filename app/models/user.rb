@@ -17,6 +17,11 @@ class User < ApplicationRecord
 
   scope :confirmed, -> { where.not(confirmed_at: nil) }
 
+  # 閲覧できるチケット。招待を承諾していない、または外されたプロジェクトの分は含まない
+  def accessible_tickets
+    admin? ? Ticket.all : Ticket.where(project_id: accepted_projects.select(:id))
+  end
+
 private
 
   def update_tickets_items_to_nil

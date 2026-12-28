@@ -72,3 +72,30 @@ Project.all.each do |project|
     ticket = project.tickets.create!(ticket_attributes)
   end
 end
+
+# 「意味で探す」と「似ているチケット」を試すためのプロジェクト（上の Faker の文章には意味がないため）
+demo_project = Project.create!(name: "ネットショップ開発", description: "衣料品のネットショップを開発するプロジェクトです。", due_on: 6.months.after)
+demo_project.project_members.create!(user: test_user, accepted_project_invitation: true, owner: true)
+[
+  ["ログインできないことがある", "正しいパスワードを入力しても、エラーが出て入れないという問い合わせが来ています。"],
+  ["パスワード再設定のメールが届かない", "再発行を申し込んでも、案内のメールが迷惑メールにも入っていません。"],
+  ["サインイン画面で認証エラーが出る", "スマートフォンの Safari で、メールアドレスを自動入力したときに起こります。"],
+  ["商品一覧の表示が遅い", "商品が 1,000 件を超えるカテゴリで、ページが開くまで 8 秒かかります。"],
+  ["トップページの読み込みに時間がかかる", "大きなバナー画像をそのまま配信しているのが原因のようです。"],
+  ["領収書を PDF でダウンロードしたい", "経費の精算に使うため、購入履歴から発行できるようにします。"],
+  ["請求書の宛名を変更できるようにする", "会社名と部署名を、注文した後でも直せるようにします。"],
+  ["クレジットカード決済が失敗する", "一部のカードで、3D セキュアの確認の後に注文が完了しません。"],
+  ["注文のキャンセル機能を追加する", "発送の前なら、購入者が自分で取り消せるようにします。"],
+  ["商品の写真を拡大して見られるようにする", "生地の質感を確認したいという要望が多く寄せられています。"],
+  ["在庫切れの商品に再入荷のお知らせを付ける", "登録した人に、入荷したときに通知を送ります。"],
+  ["開発環境の構築手順を README に書く", "新しく参加した人が、1 日で動かせるようにします。"]
+].each do |title, description|
+  demo_project.tickets.create!(title: title, description: description, due_on: rand(1..60).days.after,
+                               creator: test_user, assignee: test_user)
+end
+
+begin
+  Ticket.embed_outdated
+rescue TextEmbedder::Unavailable => e
+  warn "意味の検索に使うベクトルを作れませんでした。後で rails tickets:embed を実行してください（#{e.message}）"
+end

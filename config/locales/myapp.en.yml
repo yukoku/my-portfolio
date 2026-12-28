@@ -170,6 +170,18 @@ en:
       label: 'completion'
       closed: 'completed'
       not_closed: 'not completed'
+    similar:
+      title: 'Similar tickets'
+      description: 'Tickets in this project whose title and description have a similar meaning.'
+  ticket_search:
+    title: 'Search by meaning'
+    description: 'Finds tickets with a similar meaning, even when the words differ, closest first. Covers the projects you have joined.'
+    placeholder: 'e.g. cannot sign in'
+    submit: 'search'
+    project: 'Project'
+    all_projects: 'All'
+    empty: 'No tickets with a similar meaning were found.'
+    unavailable: 'Search is not ready right now. Please try again later.'
   ticket_metadata_option:
     title:
       index: 'Edit ticket options'
