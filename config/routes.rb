@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   }
 
   get '/about', to: 'static_pages#about'
+  resource :dashboard, only: :show
   resources :users, only: %i[index show destroy], controller: 'users/users'
   resources :projects do
     resources :members, only: %i[new create edit update destroy], controller: 'project_members'

@@ -1,0 +1,32 @@
+<% breadcrumb :dashboard %>
+<% provide(:title, t("dashboard.title")) %>
+<h2><%= t("dashboard.title") %></h2>
+<div class='row'>
+  <div class='col-md-6'>
+    <%= render 'tickets', id: 'overdue-tickets', style: 'danger', icon: 'exclamation-sign',
+               heading: t("dashboard.overdue.heading"), empty: t("dashboard.overdue.empty"),
+               tickets: @dashboard.overdue_tickets %>
+  </div>
+  <div class='col-md-6'>
+    <%= render 'tickets', id: 'due-soon-tickets', style: 'warning', icon: 'time',
+               heading: t("dashboard.due_soon.heading", days: Dashboard::DUE_SOON_DAYS), empty: t("dashboard.due_soon.empty"),
+               tickets: @dashboard.due_soon_tickets %>
+  </div>
+</div>
+<div class='panel panel-default' id='project-progresses'>
+  <div class='panel-heading'>
+    <h3 class='panel-title'><%= t("dashboard.progress.heading") %></h3>
+  </div>
+  <% if @dashboard.project_progresses.empty? %>
+    <div class='panel-body'>
+      <%= t("dashboard.progress.empty") %>
+      <%= link_to t("project.header.new_project"), new_project_path %>
+    </div>
+  <% else %>
+    <ul class='list-group'>
+      <% @dashboard.project_progresses.each do |progress| %>
+        <%= render 'project_progress', progress: progress %>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

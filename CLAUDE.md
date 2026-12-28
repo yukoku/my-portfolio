@@ -40,6 +40,10 @@ docker compose run --rm web bundle exec rubocop
 - 一覧系は `User#accepted_projects` で絞り込む。`User#projects` / `Project#users` は未承諾の招待も含むので、認可には使わない。
 - `projects/index` のビューにはオーナー判定が別に書かれているので、認可条件を変える場合はそちらも修正する。
 
+### ダッシュボード
+- ログイン後は `/dashboard` に移動する（ログイン前に開こうとしたページがあればそちらを優先。`ApplicationController#after_sign_in_path_for`）。
+- 集計は PORO の `Dashboard`（`app/models/dashboard.rb`）にまとめている。期限切れ・期限間近は本人が担当の未完了チケット、進捗は参加プロジェクトの全チケットが対象。
+
 ### 招待フローは 2 種類ある
 1. **サービスへのユーザー招待**: devise_invitable（`Users::InvitationsController`, `/users/invitation`）。
 2. **既存ユーザーのプロジェクト招待**: 独自実装。`ProjectMembersController#create` が生トークンを生成し、ハッシュを `ProjectMember` に保存、`ProjectInvitationMailer` で `deliver_later` 送信。受諾は `edit/update` で、トークン一致・本人確認・未受諾を `before_action` で検証する。
