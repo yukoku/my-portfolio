@@ -44,6 +44,9 @@ docker compose run --rm web bundle exec rubocop
 1. **サービスへのユーザー招待**: devise_invitable（`Users::InvitationsController`, `/users/invitation`）。
 2. **既存ユーザーのプロジェクト招待**: 独自実装。`ProjectMembersController#create` が生トークンを生成し、ハッシュを `ProjectMember` に保存、`ProjectInvitationMailer` で `deliver_later` 送信。受諾は `edit/update` で、トークン一致・本人確認・未受諾を `before_action` で検証する。
 
+### チケットの通知メール
+`TicketMailer` を `TicketsController` / `CommentsController` から `deliver_later` で送信する。担当者の変更時は新しい担当者へ、コメント時は担当者と作成者へ送る。送信先は `Ticket#notifiable?` で絞り、操作した本人とチケットを閲覧できないユーザーには送らない。
+
 ### その他の慣習
 - flash メッセージやページサイズは `config/initializers/constants.rb` の `Constants` モジュール（I18n キーのプレフィックス、`PER = 5`）を参照する。ユーザー向け文言は `config/locales/myapp.{ja,en}.yml` に追加する。
 - 検索は ransack 4。検索対象を増やす場合は `Ticket.ransackable_attributes` / `ransackable_associations` の許可リストに追加が必要。
