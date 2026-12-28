@@ -1,0 +1,35 @@
+<% breadcrumb :ticket_drafts, @project %>
+<% provide(:title, t("ticket_draft.title")) %>
+<h2><%= t("ticket_draft.title") %></h2>
+
+<% if @batch.waiting? %>
+  <p role='status'><%= t("ticket_draft.waiting") %></p>
+  <div class='progress'>
+    <div class='progress-bar progress-bar-striped active ticket-draft-progress'></div>
+  </div>
+<% elsif !@batch.completed? %>
+  <div class='alert alert-danger'><%= t("ticket_draft.failed") %></div>
+  <%= render 'memo_form', memo: @batch.memo %>
+<% elsif @form.rows.empty? %>
+  <div class='alert alert-info'><%= t("ticket_draft.empty") %></div>
+  <%= render 'memo_form', memo: @batch.memo %>
+<% else %>
+  <p class='text-muted'><%= t("ticket_draft.review") %></p>
+  <div class='row'>
+    <div class='col-md-8'>
+      <%= form_with(url: project_ticket_draft_path(@project, @batch), method: :patch, local: true) do %>
+        <% @form.rows.each do |row| %>
+          <%= render 'row', row: row, form: @form %>
+        <% end %>
+        <%= submit_tag t("ticket_draft.register"), class: 'btn btn-primary' %>
+      <% end %>
+    </div>
+    <div class='col-md-4'>
+      <h4><%= TicketDraftBatch.human_attribute_name(:memo) %></h4>
+      <pre class='ticket-draft-memo'><%= @batch.memo %></pre>
+    </div>
+  </div>
+<% end %>
+
+<%= button_to t("ticket_draft.discard"), project_ticket_draft_path(@project, @batch), method: :delete,
+              class: 'btn btn-link', form: { data: { confirm: t("ticket_draft.confirm_discard") } } %>

@@ -34,6 +34,8 @@ en:
         priority: "priority"
         due_on: "due on"
         attached_files: "attached files"
+      ticket_draft_batch:
+        memo: "notes"
       comment:
         content: "content"
   date:

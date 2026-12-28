@@ -14,6 +14,7 @@ services:
       ADMIN_PASSWORD: $ADMIN_PASSWORD
     depends_on:
       - db
+      - ollama
       - chrome
     stdin_open: true
     tty: true
@@ -23,6 +24,11 @@ services:
       - .:/myapp
     ports:
       - 4444:4444
+  # チケットの下書きを作る AI。モデルは rails llm:pull でダウンロードする（使用中はメモリを約 5GB 使う）
+  ollama:
+    image: ollama/ollama:0.40.26
+    volumes:
+      - ollama_data:/root/.ollama
   db:
     image: pgvector/pgvector:pg18-trixie
     environment:
@@ -35,3 +41,4 @@ services:
 volumes:
   bundle_ruby34:
   postgres_data:
+  ollama_data:

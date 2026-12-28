@@ -43,6 +43,11 @@ crumb :project_ticket do |project, ticket|
   parent :project, project
 end
 
+crumb :ticket_drafts do |project|
+  link I18n.t("ticket_draft.title"), new_project_ticket_draft_path(project)
+  parent :project, project
+end
+
 crumb :ticket_metadata_options do |project|
   link I18n.t("ticket_metadata_option.title.index"), project_ticket_metadata_options_path(project)
   parent :project, project

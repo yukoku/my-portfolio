@@ -12,6 +12,7 @@ class User < ApplicationRecord
   has_many :created_tickets, class_name: "Ticket", foreign_key: "creator_id"
   has_many :comments, dependent: :destroy
   has_many :ticket_histories, dependent: :nullify
+  has_many :ticket_draft_batches, dependent: :delete_all
   validates :name, presence: true, uniqueness: { case_sensitive: false }, length: { maximum: 50 }
   before_destroy :update_tickets_items_to_nil
 

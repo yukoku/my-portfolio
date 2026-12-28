@@ -45,3 +45,25 @@
 .ticket-search-form {
   margin: 20px 0;
 }
+
+/* メモから作った下書きの確認画面 */
+.ticket-draft-progress {
+  width: 100%;
+}
+
+.ticket-draft-memo {
+  white-space: pre-wrap;
+}
+
+.ticket-draft .panel-heading {
+  label {
+    margin: 0;
+  }
+
+  input[type="checkbox"] {
+    display: inline-block;
+    width: auto;
+    margin: 0 4px 0 0;
+    vertical-align: middle;
+  }
+}

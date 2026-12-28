@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -72,6 +72,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_080000) do
     t.date "due_on"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+  end
+
+  create_table "ticket_draft_batches", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "user_id", null: false
+    t.text "memo", null: false
+    t.string "status", default: "pending", null: false
+    t.json "drafts", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id"], name: "index_ticket_draft_batches_on_project_id"
+    t.index ["user_id"], name: "index_ticket_draft_batches_on_user_id"
   end
 
   create_table "ticket_embeddings", force: :cascade do |t|
@@ -172,6 +184,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_080000) do
   add_foreign_key "comments", "users"
   add_foreign_key "project_members", "projects"
   add_foreign_key "project_members", "users"
+  add_foreign_key "ticket_draft_batches", "projects"
+  add_foreign_key "ticket_draft_batches", "users"
   add_foreign_key "ticket_embeddings", "tickets"
   add_foreign_key "ticket_histories", "tickets"
   add_foreign_key "ticket_histories", "users"
