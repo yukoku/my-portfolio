@@ -8,7 +8,8 @@ services:
     command: bundle exec rails s -p 3000 -b '0.0.0.0'
     volumes:
       - .:/myapp
-      - bundle:/usr/local/bundle
+      # gem は Ruby の版ごとにビルドが必要なため、版を名前に含める
+      - bundle_ruby34:/usr/local/bundle
     environment:
       MY_SQL_DB_PASS: $MY_SQL_DB_PASS
       ADMIN_PASSWORD: $ADMIN_PASSWORD
@@ -33,5 +34,5 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
 volumes:
-  bundle:
+  bundle_ruby34:
   mysql_data:
