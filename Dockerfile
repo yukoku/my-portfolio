@@ -1,4 +1,4 @@
-FROM ruby:3.0.7-slim
+FROM ruby:3.4.13-slim
 ENV LANG C.UTF-8
 
 # 基本ツール + mysql2 ビルド用ライブラリ
@@ -10,12 +10,12 @@ RUN apt-get update -qq \
     xz-utils \
     build-essential \
     imagemagick \
- && curl -fsSL https://deb.nodesource.com/setup_16.x | bash - \
+ && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
  && apt-get install -y --no-install-recommends \
     nodejs \
  && rm -rf /var/lib/apt/lists/*
 
-RUN gem install bundler -v 2.4.22
+RUN gem install bundler -v 2.6.9
 
 WORKDIR /tmp
 ADD Gemfile Gemfile

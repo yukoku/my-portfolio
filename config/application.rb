@@ -1,5 +1,8 @@
-require 'logger'
 require_relative 'boot'
+
+# Rails 7.0 は Logger が読み込み済みであることを前提としている。
+# Bundler が選んだ版の logger を使うため、boot の後で読み込む
+require 'logger'
 
 require "rails"
 # Pick the frameworks you want:

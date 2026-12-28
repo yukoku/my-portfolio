@@ -12,7 +12,7 @@ jobs:
     # docker-compose.yml と同じ構成にすることで、database.yml (host: db) と
     # spec/rails_helper.rb (http://chrome:4444/wd/hub) をそのまま使えるようにする
     container:
-      image: ruby:3.0.7
+      image: ruby:3.4.13
 
     services:
       db:
@@ -39,17 +39,17 @@ jobs:
       # coffee-rails / sass のアセットコンパイルに JavaScript ランタイム (ExecJS) が必要
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install bundler
-        run: gem install bundler -v 2.4.22
+        run: gem install bundler -v 2.6.9
 
       - name: Cache gems
         uses: actions/cache@v4
         with:
           path: vendor/bundle
-          key: bundle-ruby-3.0.7-${{ hashFiles('Gemfile.lock') }}
-          restore-keys: bundle-ruby-3.0.7-
+          key: bundle-ruby-3.4.13-${{ hashFiles('Gemfile.lock') }}
+          restore-keys: bundle-ruby-3.4.13-
 
       - name: Install gems
         run: bundle install --jobs 4
